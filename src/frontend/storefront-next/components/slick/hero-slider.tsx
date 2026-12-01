@@ -43,6 +43,7 @@ export function HeroSlider({
   slides,
   intervalMs = AUTOPLAY_MS,
   brandImage,
+  brandVideo,
   height = "min(100svh, 900px)",
   minHeight = "480px",
 }: {
@@ -54,6 +55,9 @@ export function HeroSlider({
   /** Verilirse hero arka planı bu marka görseli olur (siyah zemin + ortada logo);
    *  verilmezse koleksiyon görselleri çapraz geçişle döner. */
   brandImage?: string;
+  /** `brandImage` ile birlikte verilirse: video bir kez oynar, bitince
+   *  marka görseline geçer. Yüklenemezse görsel olduğu gibi kalır. */
+  brandVideo?: string;
 }) {
   const t = useT();
   const count = slides.length;
@@ -72,6 +76,14 @@ export function HeroSlider({
   const [, forceRender] = useState(0);
   const [paused, setPaused] = useState(false);
   const reducedMotion = usePrefersReducedMotion();
+
+  /* Açılış videosu. `videoHazir` olmadan göstermiyoruz ki yarım yüklenmiş
+     video yerine marka görseli dursun; `videoBitti` olunca soluklaşıp
+     görseli ortaya çıkarıyor. */
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const [videoHazir, setVideoHazir] = useState(false);
+  const [videoBitti, setVideoBitti] = useState(false);
+  const hareketAz = reducedMotion;
 
   /** Animasyon döngüsünü başlat (zaten dönüyorsa hiçbir şey yapmaz) */
   const startLoop = useCallback(() => {
@@ -291,6 +303,40 @@ export function HeroSlider({
     >
       {brandImage ? (
         <div className="absolute inset-0 bg-black">
+          {/* Açılış videosu — marka görselinin ÜSTÜNDE duruyor, bir kez
+              oynuyor, bitince soluklaşıp altındaki görseli ortaya çıkarıyor.
+              Görsel her zaman altta hazır: video yüklenemezse, tarayıcı
+              oynatmayı reddederse ya da kullanıcı hareketi azalttıysa
+              ekranda boşluk kalmıyor. Sayfa videoyu BEKLEMİYOR. */}
+          {brandVideo && !hareketAz ? (
+            <video
+              ref={videoRef}
+              src={brandVideo}
+              muted
+              playsInline
+              autoPlay
+              preload="auto"
+              aria-hidden="true"
+              tabIndex={-1}
+              onEnded={() => setVideoBitti(true)}
+              onError={() => setVideoBitti(true)}
+              /* `canplaythrough` mobilde büyük dosyada geç tetikleniyordu ve
+                 video oynarken ekranda görünmüyordu; `playing` gerçekten
+                 oynamaya başladığı anı veriyor. İkisinden hangisi önce
+                 gelirse video görünür oluyor. */
+              onCanPlayThrough={() => setVideoHazir(true)}
+              onPlaying={() => setVideoHazir(true)}
+              className="absolute inset-0 h-full w-full select-none object-cover"
+              style={{
+                opacity: videoHazir && !videoBitti ? 1 : 0,
+                transition: "opacity 700ms ease-out",
+                pointerEvents: "none",
+                /* Logo görselinin üstünde dursun: görsel DOM'da sonra
+                   geliyor, z-index verilmezse videoyu kapatıyor. */
+                zIndex: 2,
+              }}
+            />
+          ) : null}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={brandImage}

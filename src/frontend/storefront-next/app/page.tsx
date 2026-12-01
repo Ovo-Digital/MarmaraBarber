@@ -82,7 +82,12 @@ export default async function HomePage() {
   return (
     <div className="w-full bg-white">
       {heroSlides.length ? (
-        <HeroSlider slides={heroSlides} brandImage="/brand/marmara-logo.png" />
+        <HeroSlider
+          slides={heroSlides}
+          brandImage="/brand/marmara-logo.png"
+          /* Açılış filmi bir kez oynuyor, bitince marka görseline dönüyor */
+          brandVideo="/media/barber-coming-soon.mp4"
+        />
       ) : (
         // Shopify'dan görselli koleksiyon gelmezse eski tek görselli hero'ya düş
         <HeroBanner image={heroSlides[0]?.imageUrl} />
