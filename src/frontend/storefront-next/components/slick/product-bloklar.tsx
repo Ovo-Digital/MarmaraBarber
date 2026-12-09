@@ -59,11 +59,12 @@ export function UrunBloklari({
                     <div
                       className="lx-blok-icerik"
                       style={{
+                        /* Slick'in gövde metni: Geist 14/23.1 w400 */
                         fontFamily: "var(--font-geist)",
-                        fontWeight: 300,
-                        fontSize: "15px",
-                        lineHeight: "25px",
-                        color: "#444",
+                        fontWeight: 400,
+                        fontSize: "14px",
+                        lineHeight: "23.1px",
+                        color: "#1c1c1c",
                       }}
                     >
                       {b.body}

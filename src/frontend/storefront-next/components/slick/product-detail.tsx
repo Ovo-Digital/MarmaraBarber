@@ -837,18 +837,6 @@ export function SlickProductDetail({
           </div>
         </div>
 
-        {/* 3. Cross-sell */}
-        {crossSell.length > 0 && (
-          <section className="mt-16 border-t border-black/10 pt-12">
-            <h2 className="sg-section-title mb-8">{t("Pairs well with")}</h2>
-            <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-              {crossSell.map((p) => (
-                <SlickProductCard key={p.id} product={p} />
-              ))}
-            </div>
-          </section>
-        )}
-
         {/* Detaylı açıklama artık satın alma sütunundaki akordeonlarda:
             aynı metni sayfanın dibinde ikinci kez göstermiyoruz. */}
 
@@ -865,7 +853,34 @@ export function SlickProductDetail({
       <KullanimVideolari videolar={product.videolar} kapaklar={gallery} urunAdi={product.title} />
       <UrunSSS />
 
-      {/* 8. Related carousel */}
+      {/* 8. Tamamlayıcı ürünler — Slick'te "COMPLETE YOUR ROUTINE" diye
+          sayfanın dibinde duruyor, satın alma sütununun içinde değil. */}
+      {crossSell.length > 0 && (
+        <section className="border-t border-black/10 bg-white">
+          <div className="sg-container" style={{ paddingTop: "clamp(44px,4.5vw,76px)", paddingBottom: "clamp(44px,4.5vw,76px)" }}>
+            <h2
+              className="mb-9 text-center uppercase"
+              style={{
+                /* Slick: Owners 30.8/43.12 w800, ortalı */
+                fontFamily: "var(--font-owners)",
+                fontWeight: 800,
+                fontSize: "30.8px",
+                lineHeight: "43.12px",
+                color: "var(--lx-ink)",
+              }}
+            >
+              {t("Pairs well with")}
+            </h2>
+            <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+              {crossSell.map((p) => (
+                <SlickProductCard key={p.id} product={p} />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 9. Related carousel */}
       {related.length > 0 && (
         <div className="mt-8 bg-[var(--sg-off)]">
           <ProductCarousel
@@ -876,7 +891,7 @@ export function SlickProductDetail({
         </div>
       )}
 
-      {/* 9. Sticky mobile ATC */}
+      {/* 10. Sticky mobile ATC */}
       <AnimatePresence>
         {!ctaVisible && (
           <motion.div

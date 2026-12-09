@@ -19,14 +19,42 @@ import { LEGAL_PAGES } from "@/lib/legal-content";
  */
 
 /* Slick'in bölüm başlığı: Owners Narrow Black, büyük harf, ortalı. */
+/* Ölçüler slickgorilla.co.uk ürün sayfasından gerçek tarayıcıda okundu
+   (hesaplanmış stil, 2026-12-08). Slick bu değerleri mobilde de aynen
+   kullanıyor, clamp yok. */
 const BOLUM_BASLIGI: React.CSSProperties = {
   fontFamily: "var(--font-owners-black)",
   fontWeight: 900,
-  fontSize: "clamp(26px, 3.4vw, 44px)",
-  lineHeight: 1.05,
-  letterSpacing: "-0.01em",
-  color: "var(--lx-ink)",
+  fontSize: "38px",
+  lineHeight: "36.1px",
+  letterSpacing: "normal",
+  color: "#0c0d0d",
   textTransform: "uppercase",
+};
+
+/* SSS başlığı Slick'te daha küçük ve sola dayalı */
+const SSS_BASLIGI: React.CSSProperties = {
+  ...BOLUM_BASLIGI,
+  fontSize: "30px",
+  lineHeight: "28.5px",
+};
+
+/* Koyu kart içindeki gövde metni */
+const KART_GOVDE: React.CSSProperties = {
+  fontFamily: "var(--font-geist)",
+  fontWeight: 400,
+  fontSize: "12.5px",
+  lineHeight: "18.75px",
+  color: "#d7d9db",
+};
+
+/* Beyaz zemindeki gövde metni */
+const GOVDE: React.CSSProperties = {
+  fontFamily: "var(--font-geist)",
+  fontWeight: 400,
+  fontSize: "14px",
+  lineHeight: "23.1px",
+  color: "#1c1c1c",
 };
 
 /* Siyah kart — adım ve madde kartlarının ortak zemini */
@@ -37,14 +65,6 @@ const KART: React.CSSProperties = {
   transition: "border-color 260ms ease",
 };
 
-const KART_BASLIK: React.CSSProperties = {
-  fontFamily: "var(--font-owners)",
-  fontWeight: 800,
-  fontSize: "18px",
-  lineHeight: "24px",
-  color: "#ffffff",
-  textTransform: "uppercase",
-};
 
 
 const ETIKET_KIRMIZI: React.CSSProperties = {
@@ -109,7 +129,7 @@ export function NasilKullanilir({
                 <span className="block" style={ETIKET_KIRMIZI}>
                   {t("Step {n}", { n: String(i + 1) })}
                 </span>
-                <p className="mt-3" style={{ ...KART_BASLIK, textTransform: "none", fontWeight: 500, lineHeight: "26px" }}>
+                <p className="mt-3" style={KART_GOVDE}>
                   {adim}
                 </p>
               </li>
@@ -145,7 +165,7 @@ export function NeIseYarar({ maddeler, tamAciklama }: { maddeler: string[]; tamA
               <span aria-hidden="true" className="lx-derd-ikon mb-5">
                 <Ikon indeks={i} />
               </span>
-              <p style={{ ...KART_BASLIK, textTransform: "none", fontWeight: 500, lineHeight: "26px" }}>{m}</p>
+              <p style={KART_GOVDE}>{m}</p>
             </div>
           ))}
         </div>
@@ -177,13 +197,7 @@ export function NeIseYarar({ maddeler, tamAciklama }: { maddeler: string[]; tamA
               <div className="overflow-hidden">
                 <p
                   className="mx-auto max-w-[70ch] pt-7 text-left"
-                  style={{
-                    fontFamily: "var(--font-geist)",
-                    fontWeight: 300,
-                    fontSize: "15px",
-                    lineHeight: "25px",
-                    color: "#444",
-                  }}
+                  style={GOVDE}
                 >
                   {tamAciklama}
                 </p>
@@ -265,7 +279,7 @@ export function UrunSSS({ bolumler = ["products", "shipping", "returns"] }: { bo
   return (
     <section className="border-t border-black/10 bg-white">
       <div className="sg-container" style={{ paddingTop: "clamp(44px,4.5vw,76px)", paddingBottom: "clamp(52px,5vw,88px)" }}>
-        <h2 className="mb-8" style={BOLUM_BASLIGI}>
+        <h2 className="mb-8" style={SSS_BASLIGI}>
           {t("Frequently asked questions")}
         </h2>
 
@@ -284,9 +298,9 @@ export function UrunSSS({ bolumler = ["products", "shipping", "returns"] }: { bo
                     style={{
                       fontFamily: "var(--font-geist)",
                       fontWeight: 600,
-                      fontSize: "15px",
-                      lineHeight: "22px",
-                      color: "var(--lx-ink)",
+                      fontSize: "14px",
+                      lineHeight: "23.1px",
+                      color: "#1c1c1c",
                     }}
                   >
                     {soru}
@@ -302,7 +316,7 @@ export function UrunSSS({ bolumler = ["products", "shipping", "returns"] }: { bo
                   <div className="overflow-hidden">
                     <p
                       className="max-w-[80ch] pb-6"
-                      style={{ fontFamily: "var(--font-geist)", fontWeight: 300, fontSize: "15px", lineHeight: "25px", color: "#444" }}
+                      style={GOVDE}
                     >
                       {cevap}
                     </p>
