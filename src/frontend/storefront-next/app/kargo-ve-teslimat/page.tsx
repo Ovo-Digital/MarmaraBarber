@@ -12,6 +12,8 @@ export default function TeslimatPage() {
       title={page.title}
       sections={[...page.sections]}
       breadcrumbLabel="Shipping"
+      hukuki
+      trKey="kargo"
     />
   );
 }

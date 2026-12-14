@@ -44,6 +44,7 @@ export function HeroSlider({
   intervalMs = AUTOPLAY_MS,
   brandImage,
   brandVideo,
+  brandVideoDikey,
   height = "min(100svh, 900px)",
   minHeight = "480px",
 }: {
@@ -58,6 +59,8 @@ export function HeroSlider({
   /** `brandImage` ile birlikte verilirse: video bir kez oynar, bitince
    *  marka görseline geçer. Yüklenemezse görsel olduğu gibi kalır. */
   brandVideo?: string;
+  /** 9:16 sürüm — telefonda bu oynuyor, yatay video kırpılmasın diye */
+  brandVideoDikey?: string;
 }) {
   const t = useT();
   const count = slides.length;
@@ -84,6 +87,18 @@ export function HeroSlider({
   const [videoHazir, setVideoHazir] = useState(false);
   const [videoBitti, setVideoBitti] = useState(false);
   const hareketAz = reducedMotion;
+
+  /* Hangi en-boy oranı oynayacak? Yatay video telefonda `object-cover` ile
+     ortadan kırpılıyor ve kompozisyon bozuluyor; 9:16 sürüm varsa telefonda
+     o oynuyor. Karar bir kez, ilk çizimden sonra veriliyor: ekran döndüğünde
+     kaynağı değiştirmek videoyu baştan başlatırdı. `null` iken hiç video
+     basılmıyor, altındaki marka görseli zaten hazır. */
+  const [dikeyEkran, setDikeyEkran] = useState<boolean | null>(null);
+  useEffect(() => {
+    setDikeyEkran(window.matchMedia("(max-width: 767px)").matches);
+  }, []);
+  const videoKaynak =
+    dikeyEkran === null ? null : dikeyEkran && brandVideoDikey ? brandVideoDikey : brandVideo;
 
   /** Animasyon döngüsünü başlat (zaten dönüyorsa hiçbir şey yapmaz) */
   const startLoop = useCallback(() => {
@@ -308,10 +323,10 @@ export function HeroSlider({
               Görsel her zaman altta hazır: video yüklenemezse, tarayıcı
               oynatmayı reddederse ya da kullanıcı hareketi azalttıysa
               ekranda boşluk kalmıyor. Sayfa videoyu BEKLEMİYOR. */}
-          {brandVideo && !hareketAz ? (
+          {videoKaynak && !hareketAz ? (
             <video
               ref={videoRef}
-              src={brandVideo}
+              src={videoKaynak}
               muted
               playsInline
               autoPlay

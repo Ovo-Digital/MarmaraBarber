@@ -1,22 +1,26 @@
 import Link from "next/link";
 import type { LegalSection } from "@/lib/legal-content";
 import { T } from "@/lib/i18n/dil";
-import { HukukiNot } from "@/components/slick/hukuki-not";
+import { HukukiBaslik, HukukiGovde } from "@/components/slick/hukuki-govde";
 
 type Props = {
   title: string;
   sections: LegalSection[];
   breadcrumbLabel: string;
   /**
-   * Gizlilik / çerez / üyelik gibi hukuki metinler. Türkçe seçiliyken
-   * gövde İngilizce kalır ve üstte bunu söyleyen bir not görünür: taslak
-   * durumundaki hukuki metnin çevirisini yayınlamak ayrı bir onay gerektirir.
+   * Gizlilik / üyelik / mesafeli satış gibi hukuki metinler. Bu metinler
+   * çeviri anahtarlarından geçmez; her dildeki sürüm ayrı yazılır.
    */
   hukuki?: boolean;
+  /**
+   * `lib/legal-content-tr.ts` içindeki Türkçe sürümün anahtarı. Verilirse
+   * ve dil Türkçe ise gövde ve başlık Türkçe gösterilir.
+   */
+  trKey?: string;
   children?: React.ReactNode;
 };
 
-export function LegalPageLayout({ title, sections, breadcrumbLabel, hukuki = false, children }: Props) {
+export function LegalPageLayout({ title, sections, breadcrumbLabel, hukuki = false, trKey, children }: Props) {
   return (
     <div className="bg-white">
       <div className="sg-container max-w-3xl py-10 md:py-14">
@@ -28,24 +32,28 @@ export function LegalPageLayout({ title, sections, breadcrumbLabel, hukuki = fal
           <span className="text-black"><T k={breadcrumbLabel} /></span>
         </nav>
 
-        <h1 className="sg-heading text-[clamp(1.75rem,1.2rem+2vw,2.5rem)]"><T k={title} /></h1>
+        <h1 className="sg-heading text-[clamp(1.75rem,1.2rem+2vw,2.5rem)]">
+          {hukuki ? <HukukiBaslik title={title} trKey={trKey} /> : <T k={title} />}
+        </h1>
 
-        {hukuki ? <HukukiNot /> : null}
-
-        <div className="mt-10 space-y-10">
-          {sections.map((section) => (
-            <section key={section.id}>
-              <h2 className="sg-nav-bold mb-4 text-[12px]">{hukuki ? section.title : <T k={section.title} />}</h2>
-              <div className="space-y-3">
-                {section.content.map((paragraph, i) => (
-                  <p key={i} className="sg-body text-[14px] text-[#444]">
-                    {hukuki ? paragraph : <T k={paragraph} />}
-                  </p>
-                ))}
-              </div>
-            </section>
-          ))}
-        </div>
+        {hukuki ? (
+          <HukukiGovde sections={sections} trKey={trKey} />
+        ) : (
+          <div className="mt-10 space-y-10">
+            {sections.map((section) => (
+              <section key={section.id}>
+                <h2 className="sg-nav-bold mb-4 text-[12px]"><T k={section.title} /></h2>
+                <div className="space-y-3">
+                  {section.content.map((paragraph, i) => (
+                    <p key={i} className="sg-body text-[14px] text-[#444]">
+                      <T k={paragraph} />
+                    </p>
+                  ))}
+                </div>
+              </section>
+            ))}
+          </div>
+        )}
 
         {children ? <div className="mt-12 border-t border-black/10 pt-10">{children}</div> : null}
       </div>

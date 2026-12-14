@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { COMPANY } from "@/lib/legal-content";
+import { COMPANY, SATICI } from "@/lib/legal-content";
 import { PageHero } from "@/components/slick/page-hero";
 import { LxEtiket, LxHata, lxAlan, lxAlanStil } from "@/components/slick/auth-form";
 import { useT } from "@/lib/i18n/dil";
@@ -170,6 +170,50 @@ export function SlickContactPage() {
           </div>
         </div>
       </div>
+
+      {/* Firma künyesi — mesafeli satış mevzuatı ve ödeme kuruluşu başvurusu
+          satıcı bilgilerinin sitede açıkça görünmesini istiyor. Satıcı ile
+          üretici farklı şirketler, ikisi de yazıyor. */}
+      <section style={{ background: "#f5f3f0" }}>
+        <div className="sg-container" style={{ paddingTop: 48, paddingBottom: 56 }}>
+          <div className="grid gap-10 md:grid-cols-2">
+            <div>
+              <p className="lx-eyebrow mb-4">{t("Seller")}</p>
+              <ul className="m-0 list-none space-y-1 p-0 text-[13.5px]" style={{ color: "rgba(20,17,15,0.75)" }}>
+                <li style={{ color: "var(--lx-ink)", fontWeight: 600 }}>{SATICI.unvanBuyuk}</li>
+                <li>{SATICI.adres}</li>
+                <li>
+                  <a href={`tel:${SATICI.telefon.replace(/\s/g, "")}`} className="underline underline-offset-4">
+                    {SATICI.telefon}
+                  </a>
+                </li>
+                <li>
+                  <a href={`mailto:${SATICI.eposta}`} className="underline underline-offset-4">
+                    {SATICI.eposta}
+                  </a>
+                </li>
+                <li>
+                  {t("Tax office")}: {SATICI.vergiDairesi} · {t("Tax number")}: {SATICI.vergiNo}
+                </li>
+              </ul>
+            </div>
+
+            <div>
+              <p className="lx-eyebrow mb-4">{t("Manufacturer")}</p>
+              <ul className="m-0 list-none space-y-1 p-0 text-[13.5px]" style={{ color: "rgba(20,17,15,0.75)" }}>
+                <li style={{ color: "var(--lx-ink)", fontWeight: 600 }}>{COMPANY.legalName}</li>
+                <li>{COMPANY.addressHq}</li>
+                <li>{COMPANY.address}</li>
+                <li>
+                  <a href={`tel:${COMPANY.phone.replace(/\s/g, "")}`} className="underline underline-offset-4">
+                    {COMPANY.phone}
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
     </>
   );
 }

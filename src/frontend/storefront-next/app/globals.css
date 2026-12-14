@@ -82,7 +82,7 @@
   --sg-button-tracking: 0.06em;
   --sg-display-tracking: -0.01em;
   --sg-container: 90rem;
-  --sg-gutter: 1.5rem;
+  --sg-gutter: 1.25rem;
   /* Slick header ~100px+; promo ~1/3 of that */
   --sg-header-h: 6.5rem;
   --sg-promo-h: 2.75rem;
@@ -195,6 +195,23 @@ a {
   max-width: var(--sg-container);
   margin-inline: auto;
   padding-inline: var(--sg-gutter);
+}
+
+/* Kenar boşluğu Prestige'in ölçüsüne getirildi.
+   Slick Gorilla'nın sitesinde ölçülen değerler: telefonda 1.25rem (20px),
+   tablette 2rem (32px), masaüstünde 3rem (48px). Bizde her ekranda sabit
+   24px'ti; masaüstünde içerik kenara fazla yaklaşıyor ve sayfa Prestige'e
+   göre daha dar nefes alıyordu. Değişken üzerinden veriliyor, böylece
+   `.sg-container` kullanan her sayfa kendiliğinden uyuyor. */
+@media (min-width: 700px) {
+  :root {
+    --sg-gutter: 2rem;
+  }
+}
+@media (min-width: 1000px) {
+  :root {
+    --sg-gutter: 3rem;
+  }
 }
 
 .sg-btn {
@@ -362,7 +379,11 @@ a {
   font-family: var(--font-owners-black);
   font-weight: 900;
   font-size: clamp(26px, 3.2vw, 46px);
-  line-height: 1.04;
+  /* Satır yüksekliği Prestige ölçüsünde: Slick'in dar-siyah başlıklarında
+     oran 0,92 (38px punto / 34,96px satır). Bizde 1,04'tü — iki satırlık
+     başlıklarda araya fazla boşluk giriyor ve Prestige'in sıkışık yığılmış
+     görünümü kayboluyordu. Punto değişmiyor, sadece satır arası. */
+  line-height: 0.92;
   letter-spacing: -0.01em;
   text-transform: uppercase;
   color: var(--lx-ink);
@@ -2965,4 +2986,121 @@ body.rv-acik [data-revize] { cursor: auto; }
 .lx-tk-alan:focus {
   outline: none;
   border-color: var(--sg-red);
+}
+
+/* ── Mağaza standı (3D sahne) — sunumdan gelen parçaların ayarı ───────
+   Sahne Rossmann sunumundan geldiği gibi duruyor; sitede fazla kaçan ya da
+   yanlış bilgi veren parçaları burada kapatıyoruz. Kapatmak, dosyayı
+   değiştirmekten iyi: sunum güncellenirse stand.js'i yeniden kopyalamak
+   yetiyor. */
+
+/* Sunumun kendi ürün kartı KAPALI: içinde Rossmann'a özel fiyat yazıyor
+   (179 ₺ +KDV). Fiyatı biz Shopify'dan ve berberin kademesinden
+   gösteriyoruz; iki farklı fiyat yan yana durmamalı. */
+.lx-stand3d .card {
+  display: none !important;
+}
+
+/* Sunum başlığı ve ölçü şeridi panelde yer kaplıyor; id'leri stand.js
+   yazdığı için DOM'dan silmiyoruz, sadece gizliyoruz. */
+.lx-stand3d .hero-t,
+.lx-stand3d .spec > div:first-child {
+  display: none;
+}
+
+/* Sahne sunumda tam ekrandı (100svh + min-height 620px); sitede kapsayıcısı
+   kadar olacak. `!important` şart: stand.css çalışma anında <head>'e
+   ekleniyor, yani bu dosyadan SONRA geliyor ve aynı özgüllükteki kuralı
+   yeniyor. */
+.lx-stand3d .stage {
+  height: 100% !important;
+  min-height: 0 !important;
+}
+
+/* Sunuma ait, sitede işi olmayan parçalar:
+   .kap  → sunumun kendi yuvarlak kapatma düğmesi, bizim panelin üstüne biniyor
+   .scr  → "SUNUM" diye dönen kaydırma işareti */
+.lx-stand3d .kap,
+.lx-stand3d .scr {
+  display: none !important;
+}
+
+/* Saç bakım / Kolonya & Parfüm seçicisi şimdilik KAPALI: kolonya standındaki
+   16 kokunun Shopify karşılıkları `lib/stand-eslesme.ts`'te yok, o standa
+   geçilince hiçbir ürün fiyat göstermiyor. Eşleşmeler yazılınca açılacak. */
+.lx-stand3d .tog {
+  display: none !important;
+}
+
+/* ── Stand: tam ekran yerleşimi ───────────────────────────────────────
+   Telefonda sahne üstte, ürün paneli altında kaydırılabilir bir tabaka.
+   Masaüstünde sahne tüm alanı kaplıyor ve panel sağ üstte yüzüyor —
+   3D sahne dar kolonda iyi durmuyor, nefes alacak yer istiyor. */
+.lx-stand-tam {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+.lx-stand-tam__sahne {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.lx-stand-tam__panel {
+  flex: 0 0 auto;
+  max-height: 46%;
+  overflow-y: auto;
+  padding: 12px 12px 16px;
+}
+@media (min-width: 1024px) {
+  .lx-stand-tam {
+    display: block;
+  }
+  .lx-stand-tam__sahne {
+    position: absolute;
+    inset: 0;
+  }
+  .lx-stand-tam__panel {
+    position: absolute;
+    z-index: 5;
+    top: 20px;
+    right: 20px;
+    bottom: 20px;
+    width: 372px;
+    max-height: none;
+    padding: 0;
+  }
+}
+
+/* ── Stand: açılır tam ekran katmanı ─────────────────────────────────
+   Sayfanın üstüne biniyor; arkadaki sayfa kaydırması kilitleniyor. */
+.lx-stand-katman {
+  position: fixed;
+  inset: 0;
+  /* site başlığının (z-index 90) ve sohbet balonunun üstünde kalmalı */
+  z-index: 1000;
+  background: #000;
+  display: flex;
+  flex-direction: column;
+  animation: lx-stand-gir 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes lx-stand-gir {
+  from {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+}
+.lx-stand-katman__ust {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.lx-stand-katman__govde {
+  flex: 1 1 auto;
+  min-height: 0;
 }

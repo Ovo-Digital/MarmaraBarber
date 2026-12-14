@@ -87,6 +87,7 @@ export default async function HomePage() {
           brandImage="/brand/marmara-logo.png"
           /* Açılış filmi bir kez oynuyor, bitince marka görseline dönüyor */
           brandVideo="/media/barber-coming-soon.mp4"
+          brandVideoDikey="/media/barber-coming-soon-9x16.mp4"
         />
       ) : (
         // Shopify'dan görselli koleksiyon gelmezse eski tek görselli hero'ya düş

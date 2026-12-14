@@ -1,3 +1,7 @@
+/**
+ * ÜRETİCİ / imalatçı firma. Ürünler bu şirketin tesislerinde üretiliyor.
+ * Mesafeli satış mevzuatında "üretici" sıfatıyla geçiyor.
+ */
 export const COMPANY = {
   name: "Marmara Barber",
   legalName: "Backroom İç ve Dış Ticaret Anonim Şirketi",
@@ -9,6 +13,23 @@ export const COMPANY = {
   vergiDairesi: "Düzce",
   vergiNo: "1291021043",
   kepmail: "backroom@hs01.kep.tr",
+  site: "www.marmarabarber.com",
+};
+
+/**
+ * SATICI — bu siteden yapılan satışların tarafı olan şirket.
+ * PayTR başvurusu ve mesafeli satış mevzuatı bu bilgilerin sitede
+ * açıkça yazmasını istiyor; üretici (COMPANY) ile aynı şirket değil.
+ * Bilgiler 14 Ara 2026'da Ozan Aslan tarafından verildi.
+ */
+export const SATICI = {
+  unvan: "Melayra Kozmetik İnşaat Bilişim Anonim Şirketi",
+  unvanBuyuk: "MELAYRA KOZMETİK İNŞAAT BİLİŞİM ANONİM ŞİRKETİ",
+  adres: "Sahrayıcedit Mah. Mengi Sk. No: 26 İç Kapı No: 1 Kadıköy / İstanbul",
+  telefon: "0530 722 39 45",
+  eposta: "melayrakozmetik@gmail.com",
+  vergiDairesi: "Erenköy",
+  vergiNo: "6141898653",
   site: "www.marmarabarber.com",
 };
 

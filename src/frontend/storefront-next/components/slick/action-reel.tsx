@@ -34,8 +34,8 @@ const mod = (n: number, m: number) => ((n % m) + m) % m;
 
 export function ActionReel({
   items,
-  eyebrow = "Shop the reel",
-  title = "Marmara in action",
+  eyebrow = "Real barbers, real shops",
+  title = "Rolling",
 }: {
   items: ReelItem[];
   eyebrow?: string;
@@ -60,7 +60,18 @@ export function ActionReel({
     >
       <div className="sg-container text-center">
         <p className="lx-eyebrow mb-2">{t(eyebrow)}</p>
-        <h2 className="lx-title">{t(title)}</h2>
+        {/* Başlığın önünde kayıt noktası: bu bölümdeki videolar gerçek
+            berberlerin kendi çektiği görüntüler, cilalı stüdyo çekimi değil.
+            Nokta yanıp sönmüyor — hareketi azaltan kullanıcıyı rahatsız
+            etmesin diye sabit duruyor. */}
+        <h2 className="lx-title flex items-center gap-3">
+          <span
+            aria-hidden="true"
+            className="inline-block shrink-0 rounded-full"
+            style={{ width: 14, height: 14, background: "var(--sg-red)" }}
+          />
+          {t(title)}
+        </h2>
       </div>
 
       {/* Dokunmatikte parmakla kaydırma — mobilde oklar kartın üstüne biniyor,

@@ -209,9 +209,11 @@ export const FOOTER_COLUMNS = [
       { label: "FAQ", href: "/sss" },
       { label: "Shipping & delivery", href: "/kargo-ve-teslimat" },
       { label: "Returns & exchanges", href: "/iade-ve-degisim" },
+      { label: "Distance sales agreement", href: "/mesafeli-satis-sozlesmesi" },
+      { label: "Terms of service", href: "/uyelik-sozlesmesi" },
+      { label: "KVKK notice", href: "/kvkk-aydinlatma-metni" },
       { label: "Privacy policy", href: "/gizlilik-politikasi" },
       { label: "Cookie policy", href: "/cerez-politikasi" },
-      { label: "Terms of service", href: "/uyelik-sozlesmesi" },
     ],
   },
 ];
