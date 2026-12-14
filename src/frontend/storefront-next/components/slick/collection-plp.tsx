@@ -231,7 +231,10 @@ export function SlickCollectionPlp({ title, description, titleCeviri, descriptio
             ) : (
               <>
                 {view === "grid" ? (
-                  <div className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 md:gap-x-12 md:gap-y-9 xl:grid-cols-3">
+                  /* Boşluklar Slick'in koleksiyon ızgarasında ölçüldü: masaüstünde
+                     12px sütun / 14px satır, telefonda 5px / 9px. Kartlar birbirine
+                     yakın duruyor, görsellerin beyaz zemini araları açıyor. */
+                  <div className="grid grid-cols-2 gap-x-[5px] gap-y-[9px] md:grid-cols-3 md:gap-x-3 md:gap-y-[14px] xl:grid-cols-4">
                     {shown.map((p) => (
                       <SlickProductCard key={p.id} product={p} />
                     ))}

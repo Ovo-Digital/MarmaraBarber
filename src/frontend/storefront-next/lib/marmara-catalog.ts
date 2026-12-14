@@ -102,8 +102,13 @@ export function marmaraToProduct(raw: MarmaraProductRaw): Product {
     availableForSale: Boolean(raw.available),
     productType: raw.productType || undefined,
     options: (raw.options ?? []).map((o) => ({ name: o.name, values: o.values ?? [] })),
-    rating: 4.8 + ((Number(raw.id) % 3) * 0.05),
-    reviewCount: 12 + (Number(raw.id) % 180),
+    /* Puan ve yorum sayısı ÜRETİLMİYOR. Burada eskiden ürün kimliğinden
+       türetilen uydurma bir puan vardı (4.8 + id%3) ve ürün kartı yıldızları
+       ondan basıyordu. Gerçek veri Shopify'ın reviews.rating /
+       reviews.rating_count metafield'larından geliyor; catalog.json'da böyle
+       bir alan yok, o yüzden boş bırakılıyor ve yıldız hiç çizilmiyor. */
+    rating: undefined,
+    reviewCount: undefined,
     variants:
       variants.length > 0
         ? variants

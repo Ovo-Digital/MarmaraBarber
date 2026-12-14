@@ -95,17 +95,16 @@ export function StokBildirim({
 
   return (
     <div className="mt-4">
-      <p className="text-[13px]" style={{ color: "rgba(20,17,15,0.65)" }}>
-        {t("Out of stock right now.")}
-      </p>
-
+      {/* "Tükendi" diye ayrı bir yazı YOK: satın alma düğmesinin yerinde
+          duran bu düğme zaten stoğun olmadığını söylüyor. Yükseklik satın
+          alma düğmesiyle aynı (60px) ki sayfanın ritmi bozulmasın. */}
       {!acik ? (
         <button
           type="button"
           onClick={() => setAcik(true)}
-          className="mt-3 w-full"
+          className="w-full"
           style={{
-            minHeight: 52,
+            minHeight: 60,
             border: "1px solid var(--lx-ink)",
             background: "transparent",
             color: "var(--lx-ink)",

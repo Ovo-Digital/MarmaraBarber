@@ -10,7 +10,6 @@ import {
   useState,
 } from "react";
 import { ProductCarousel } from "@/components/slick/product-carousel";
-import { SlickProductCard } from "@/components/slick/product-card";
 import { formatMoney } from "@/lib/money";
 import { BerberFiyat } from "@/components/slick/berber-fiyat";
 import { useShopifyCartStore } from "@/store/shopify-cart-store";
@@ -21,6 +20,7 @@ import { SITE_NAME } from "@/lib/slick-theme";
 import { kullanimAdimlari, ozellikMaddeleri } from "@/lib/urun-metni";
 import { NasilKullanilir, NeIseYarar, UrunSSS } from "@/components/slick/product-slick-sections";
 import { UrunBloklari } from "@/components/slick/product-bloklar";
+import { NedenMarmara } from "@/components/slick/neden-marmara";
 import { StokBildirim } from "@/components/slick/stok-bildirim";
 import { KullanimVideolari } from "@/components/slick/kullanim-videolari";
 import type { Product, ProductOption, ProductVariant, SellingPlanGroup } from "@/types/commerce";
@@ -387,7 +387,7 @@ function Gallery({
       <div className="relative min-w-0 flex-1">
         <button
           type="button"
-          className="group relative aspect-square w-full overflow-hidden bg-[var(--sg-off)]"
+          className="group relative aspect-square w-full overflow-hidden bg-white"
           onClick={() => setLightbox(true)}
           onMouseEnter={() => setZoomed(true)}
           onMouseLeave={() => setZoomed(false)}
@@ -402,7 +402,7 @@ function Gallery({
                 animate={{ opacity: 1, scale: zoomed ? 1.08 : 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.28 }}
-                className="absolute inset-0 h-full w-full object-contain p-6 md:p-10"
+                className="absolute inset-0 h-full w-full object-contain"
               />
             ) : (
               <div className="flex h-full items-center justify-center text-[12px] text-[#999]">{t("No image")}</div>
@@ -421,12 +421,12 @@ function Gallery({
               key={img + i}
               type="button"
               onClick={() => onSelect(i)}
-              className={`h-16 w-16 shrink-0 overflow-hidden bg-[var(--sg-off)] lg:h-20 lg:w-full ${
-                i === active ? "ring-2 ring-black" : "opacity-70 hover:opacity-100"
+              className={`h-16 w-16 shrink-0 overflow-hidden bg-white lg:h-20 lg:w-full ${
+                i === active ? "ring-1 ring-black" : "opacity-60 hover:opacity-100"
               }`}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={img} alt="" className="h-full w-full object-contain p-1" />
+              <img src={img} alt="" className="h-full w-full object-contain" />
             </button>
           ))}
         </div>
@@ -444,7 +444,6 @@ export function SlickProductDetail({
   descriptionHtml,
   sellingPlanGroups = [],
   crossSell,
-  related,
 }: {
   product: Product;
   images: string[];
@@ -452,7 +451,6 @@ export function SlickProductDetail({
   /** Shopify'daki abonelik planları. Boşsa abonelik kutusu çizilmez. */
   sellingPlanGroups?: SellingPlanGroup[];
   crossSell: Product[];
-  related: Product[];
 }) {
   const t = useT();
   /* Ürün adları markanın kendi isimleri ("Hangover", "No.1", "Space Wax");
@@ -497,7 +495,8 @@ export function SlickProductDetail({
   const [qty, setQty] = useState(1);
   const [adding, setAdding] = useState(false);
   const [ctaVisible, setCtaVisible] = useState(true);
-  const ctaRef = useRef<HTMLButtonElement>(null);
+  // Stok varken düğmeye, yokken haber ver formuna bağlanıyor: ortak eleman tipi
+  const ctaRef = useRef<HTMLElement>(null);
 
   const add = useShopifyCartStore((s) => s.add);
   const openCart = useUiStore((s) => s.openCartDrawer);
@@ -801,32 +800,37 @@ export function SlickProductDetail({
               </div>
             </div>
 
-            <button
-              ref={ctaRef}
-              type="button"
-              disabled={!inStock || adding}
-              className="lx-btn mt-4 flex w-full gap-2 disabled:cursor-not-allowed disabled:opacity-40"
-              style={{ minHeight: 60 }}
-              onClick={onAdd}
-            >
-              {adding ? (
-                <>
-                  <Spinner />
-                  {t("Adding…")}
-                </>
-              ) : inStock ? (
-                t("Add to cart")
-              ) : (
-                t("Sold out")
-              )}
-            </button>
-            {!inStock ? (
-              <StokBildirim
-                urunAdi={product.title}
-                urunHandle={product.handle}
-                varyant={variant?.title}
-              />
-            ) : null}
+            {/* Stok yoksa kapalı "TÜKENDİ" düğmesi GÖSTERİLMİYOR. Basılamayan
+                bir düğme müşteriye hiçbir şey kazandırmıyordu; onun yerine
+                aynı yerde "stoğa gelince haber ver" duruyor. Tek düğme:
+                stok varsa satın alma, yoksa haber verme. */}
+            {inStock ? (
+              <button
+                ref={ctaRef as React.RefObject<HTMLButtonElement>}
+                type="button"
+                disabled={adding}
+                className="lx-btn mt-4 flex w-full gap-2 disabled:cursor-not-allowed disabled:opacity-40"
+                style={{ minHeight: 60 }}
+                onClick={onAdd}
+              >
+                {adding ? (
+                  <>
+                    <Spinner />
+                    {t("Adding…")}
+                  </>
+                ) : (
+                  t("Add to cart")
+                )}
+              </button>
+            ) : (
+              <div ref={ctaRef as React.RefObject<HTMLDivElement>} id="stok-bildirim">
+                <StokBildirim
+                  urunAdi={product.title}
+                  urunHandle={product.handle}
+                  varyant={variant?.title}
+                />
+              </div>
+            )}
 
             <GuvenSatiri etiketler={product.tags} />
 
@@ -850,44 +854,19 @@ export function SlickProductDetail({
           veri yoksa bölüm hiç çizilmiyor */}
       <NasilKullanilir adimlar={slickAdimlar} gorsel={gallery[0]} baslik={product.title} />
       <NeIseYarar maddeler={slickMaddeler} tamAciklama={product.description} />
-      <KullanimVideolari videolar={product.videolar} kapaklar={gallery} urunAdi={product.title} />
+      <KullanimVideolari videolar={product.videolar} urunAdi={product.title} />
       <UrunSSS />
 
-      {/* 8. Tamamlayıcı ürünler — Slick'te "COMPLETE YOUR ROUTINE" diye
-          sayfanın dibinde duruyor, satın alma sütununun içinde değil. */}
-      {crossSell.length > 0 && (
-        <section className="border-t border-black/10 bg-white">
-          <div className="sg-container" style={{ paddingTop: "clamp(44px,4.5vw,76px)", paddingBottom: "clamp(44px,4.5vw,76px)" }}>
-            <h2
-              className="mb-9 text-center uppercase"
-              style={{
-                /* Slick: Owners 30.8/43.12 w800, ortalı */
-                fontFamily: "var(--font-owners)",
-                fontWeight: 800,
-                fontSize: "30.8px",
-                lineHeight: "43.12px",
-                color: "var(--lx-ink)",
-              }}
-            >
-              {t("Pairs well with")}
-            </h2>
-            <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-              {crossSell.map((p) => (
-                <SlickProductCard key={p.id} product={p} />
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
+      {/* 8. Neden Barber Marmara — markanın kendi iddiası, ürüne değil
+          markaya dair. Slick'teki "WHY ITS SLICK" bloğunun yerinde duruyor. */}
+      <NedenMarmara />
 
-      {/* 9. Related carousel */}
-      {related.length > 0 && (
-        <div className="mt-8 bg-[var(--sg-off)]">
-          <ProductCarousel
-            title="You may also like"
-            products={related}
-            viewAllHref={productTypeHref(product.productType)}
-          />
+      {/* 9. Tamamlayıcı ürünler — artık dörtlü ızgara değil, kayan şerit.
+          "Bunlar da ilginizi çekebilir" bölümü kaldırıldı: aynı sayfada iki
+          ürün şeridi üst üste geliyordu ve ikincisi alakasız ürün basıyordu. */}
+      {crossSell.length > 0 && (
+        <div className="border-t border-black/10 bg-white">
+          <ProductCarousel title="Pairs well with" products={crossSell} />
         </div>
       )}
 
@@ -913,14 +892,26 @@ export function SlickProductDetail({
                     dar çubukta ürün adına yer bırakıyor. */}
                 <p className="sg-product-title truncate text-[12px]">{product.title}</p>
               </div>
-              <button
-                type="button"
-                disabled={!inStock || adding}
-                className="sg-btn-red shrink-0 !px-4 !py-3 text-[11px]"
-                onClick={onAdd}
-              >
-                {adding ? "…" : inStock ? t("Add to cart") : t("Sold out")}
-              </button>
+              {inStock ? (
+                <button
+                  type="button"
+                  disabled={adding}
+                  className="sg-btn-red shrink-0 !px-4 !py-3 text-[11px]"
+                  onClick={onAdd}
+                >
+                  {adding ? "…" : t("Add to cart")}
+                </button>
+              ) : (
+                /* Stok yokken çubuktaki düğme sayfadaki haber ver formuna
+                   götürüyor — kapalı düğme göstermiyoruz. */
+                <a
+                  href="#stok-bildirim"
+                  className="sg-btn-red shrink-0 !px-4 !py-3 text-[11px]"
+                  style={{ display: "inline-flex", alignItems: "center" }}
+                >
+                  {t("Notify me")}
+                </a>
+              )}
             </div>
           </motion.div>
         )}

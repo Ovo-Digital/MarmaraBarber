@@ -67,7 +67,7 @@ export default async function ProductDetailPage({ params }: Props) {
     birlikte = genel
       .filter((p) => p.handle !== handle && p.productType && p.productType !== productType)
       .filter((p, i, hepsi) => hepsi.findIndex((x) => x.productType === p.productType) === i)
-      .slice(0, 4);
+      .slice(0, 10);
   } catch {
     birlikte = [];
   }
@@ -79,7 +79,6 @@ export default async function ProductDetailPage({ params }: Props) {
       descriptionHtml={descriptionHtml}
       sellingPlanGroups={sellingPlanGroups}
       crossSell={birlikte}
-      related={digerleri.slice(0, 8)}
     />
   );
 }

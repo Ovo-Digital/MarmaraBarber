@@ -29,6 +29,48 @@ function BagIcon() {
   );
 }
 
+/**
+ * Yorum yıldızları — Slick'in kart düzenindeki sıra: ad, yıldız, fiyat.
+ *
+ * Puan ve yorum sayısı Shopify'daki `reviews.rating` / `reviews.rating_count`
+ * metafield'larından geliyor (services/shopify/storefront-direct.ts). Veri
+ * yoksa yıldız BASILMIYOR ve satır hiç yer kaplamıyor; sayı uydurulmuyor.
+ *
+ * Yer ayırmıyoruz çünkü Slick de ayırmıyor: yorumu olmayan üründe fiyat
+ * doğrudan adın altına geliyor, olanda araya yıldız satırı giriyor. Hizayı
+ * kartın en altındaki sepet ikonu tutuyor.
+ */
+function YorumYildizlari({ puan, adet }: { puan?: number; adet?: number }) {
+  const t = useT();
+  // Gerçek veri yoksa satır hiç çizilmez — sahte puan gösterilmez
+  if (!adet || adet <= 0) return null;
+
+  const dolu = Math.round(puan ?? 0);
+  return (
+    <div
+      className="flex items-center justify-center gap-2"
+      style={{ height: 23 }}
+      aria-label={t("{count} reviews", { count: String(adet) })}
+    >
+      <span className="flex items-center" style={{ gap: 3 }} aria-hidden="true">
+        {[0, 1, 2, 3, 4].map((i) => (
+          <svg key={i} width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M12 2.5l2.9 5.9 6.5.95-4.7 4.6 1.1 6.47L12 17.37l-5.8 3.05 1.1-6.47-4.7-4.6 6.5-.95z"
+              fill={i < dolu ? "var(--sg-red)" : "rgba(28,28,28,0.18)"}
+            />
+          </svg>
+        ))}
+      </span>
+      <span
+        style={{ fontFamily: "var(--font-geist)", fontSize: 14, lineHeight: "22.4px", fontWeight: 400, color: "#1C1C1C" }}
+      >
+        {adet}
+      </span>
+    </div>
+  );
+}
+
 function CheckIcon() {
   return (
     <svg
@@ -81,7 +123,7 @@ export function SlickProductCard({
 
       <Link href={`/products/${product.handle}`} className="block">
         {/* Görsel beyaz bir panel içinde; kart zemininden gölgeyle ayrılıyor */}
-        <div className="relative aspect-[7/5] overflow-hidden">
+        <div className="relative aspect-square overflow-hidden">
           {badge ? (
             <span className="absolute left-0 top-0 z-10 bg-[var(--sg-red)] px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-white">
               {badge}
@@ -122,51 +164,26 @@ export function SlickProductCard({
         {/* Hover'da sol üstte kırmızı köşe ayracı — tam çerçeveden daha sessiz */}
       </Link>
 
-      <div className="flex flex-1 flex-col px-1 pb-1 pt-5 text-center">
+      {/* Slick'teki kart sırası: görsel · ad · yıldız+yorum · fiyat.
+          Kart içi boşluk 20px — Slick'in kartında ölçülen değer. */}
+      <div className="flex flex-1 flex-col px-1 pb-1 text-center" style={{ paddingTop: 20, gap: 20 }}>
         <Link href={`/products/${product.handle}`}>
-          {/* Referans: Owners Narrow Black · 21px · 35.7px satır · 0 harf aralığı · #1C1C1C.
-              Satır içi stil, projenin katmansız CSS kurallarını aşmak için. */}
-          <h3
-            className="line-clamp-2 uppercase"
-            style={{
-              fontFamily: "var(--font-owners-black)",
-              fontWeight: 900,
-              fontSize: "18px",
-              lineHeight: "26px",
-              letterSpacing: "-0.005em",
-              color: "var(--lx-ink)",
-              // İki satırlık sabit yükseklik: kısa ve uzun adlı ürünlerde
-              // yıldız/fiyat/buton aynı hizada kalsın.
-              minHeight: "52px",
-            }}
-          >
-            {product.title}
-          </h3>
+          {/* Ölçüler app/globals.css içindeki .lx-kart-ad kuralında;
+              telefon ve masaüstünde farklı olduğu için satır içi stil değil. */}
+          <h3 className="lx-kart-ad line-clamp-2">{product.title}</h3>
         </Link>
 
-        {/* Ürün tipi — Shopify'dan gelir, kodda sabit değildir */}
-        {product.productType ? (
+        <YorumYildizlari puan={product.rating} adet={product.reviewCount} />
+
+        <div className="flex flex-wrap items-baseline justify-center gap-2">
+          {/* Slick'te ölçülen fiyat: Geist 14px / 23,1px · normal ağırlık · #1C1C1C */}
           <p
-            className="mt-1.5"
             style={{
               fontFamily: "var(--font-geist)",
-              fontSize: "15px",
-              lineHeight: 1.3,
-              color: "var(--lx-stone)",
-            }}
-          >
-            {product.productType}
-          </p>
-        ) : null}
-
-        <div className="mt-3 flex flex-wrap items-baseline justify-center gap-2">
-          <p
-            style={{
-              fontFamily: "var(--font-owners-black)",
-              fontWeight: 900,
-              fontSize: "19px",
-              letterSpacing: "-0.01em",
-              color: "var(--lx-ink)",
+              fontWeight: 400,
+              fontSize: "14px",
+              lineHeight: "23.1px",
+              color: "#1C1C1C",
             }}
           >
             {formatTry(product.price)}
@@ -182,7 +199,9 @@ export function SlickProductCard({
         </div>
 
         {showAddToCart && (
-          <div className="mt-5 flex justify-center">
+          /* `mt-auto`: sepet ikonu kartın en altına yapışıyor, böylece
+             yorumu olan ve olmayan kartlar alt kenarda aynı hizada duruyor. */
+          <div className="mt-auto flex justify-center pt-1">
             <button
               type="button"
               disabled={!product.availableForSale}
@@ -216,7 +235,7 @@ export function SlickProductCard({
 
 export function SlickProductGrid({ products }: { products: Product[] }) {
   return (
-    <div className="grid grid-cols-2 gap-x-5 gap-y-12 md:grid-cols-3 lg:grid-cols-4">
+    <div className="grid grid-cols-2 gap-x-[5px] gap-y-[9px] md:grid-cols-3 md:gap-x-3 md:gap-y-[14px] lg:grid-cols-4">
       {products.map((product) => (
         <SlickProductCard key={product.id} product={product} />
       ))}

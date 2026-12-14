@@ -2657,11 +2657,13 @@ body.rv-acik [data-revize] { cursor: auto; }
 }
 .lx-blok-baslik {
   display: grid;
-  grid-template-columns: 56px 1fr 44px;
+  grid-template-columns: 34px 1fr 24px;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   width: 100%;
-  padding: 22px 2px;
+  /* Slick'in satırı 32px dolgu + 16px başlık. Bizimki 22px dolgu + 32px'e
+     kadar büyüyen başlıkla iki katı yer kaplıyordu. Artık satır ~64px. */
+  padding: 19px 2px;
   text-align: left;
   background: none;
   border: 0;
@@ -2670,29 +2672,37 @@ body.rv-acik [data-revize] { cursor: auto; }
 .lx-blok-no {
   font-family: var(--font-owners);
   font-weight: 700;
-  font-size: 13px;
-  letter-spacing: 0.2em;
+  font-size: 10px;
+  letter-spacing: 0.18em;
   color: var(--sg-red);
+  transition: transform 300ms var(--lx-ease, cubic-bezier(0.2, 0.7, 0.1, 1));
 }
 .lx-blok-ad {
   font-family: var(--font-owners);
-  font-weight: 800;
-  font-size: clamp(20px, 2.4vw, 32px);
-  line-height: 1.15;
+  font-weight: 700;
+  /* Slick'te ölçülen: Owners 16px / 27.2px w700 */
+  font-size: 16px;
+  line-height: 27.2px;
+  letter-spacing: 0.01em;
   text-transform: uppercase;
   color: var(--lx-ink);
   transition: transform 350ms var(--lx-ease, cubic-bezier(0.2, 0.7, 0.1, 1));
 }
-/* 44px yuvarlak düğme: açıkken 45° dönüp çarpı oluyor */
+/* Üzerine gelince başlık bir tık sağa kayıyor, artı kırmızıya dönüyor */
+.lx-blok-baslik:hover .lx-blok-ad {
+  transform: translateX(4px);
+}
+.lx-blok-baslik:hover .lx-blok-no {
+  transform: translateX(2px);
+}
+/* Artı işareti: çerçevesiz, 24px. Açıkken 45° dönüp çarpı oluyor.
+   Çerçeveli 44px yuvarlak düğme satırı gereksiz yükseltiyordu. */
 .lx-blok-dugme {
   justify-self: end;
   position: relative;
-  width: 44px;
-  height: 44px;
-  border-radius: 999px;
-  border: 1px solid rgba(0, 0, 0, 0.25);
-  transition: transform 350ms var(--lx-ease, cubic-bezier(0.2, 0.7, 0.1, 1)),
-    background 350ms ease, border-color 350ms ease;
+  width: 24px;
+  height: 24px;
+  transition: transform 350ms var(--lx-ease, cubic-bezier(0.2, 0.7, 0.1, 1));
 }
 .lx-blok-dugme::before,
 .lx-blok-dugme::after {
@@ -2700,23 +2710,21 @@ body.rv-acik [data-revize] { cursor: auto; }
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 12px;
-  height: 1.5px;
+  width: 13px;
+  height: 1.4px;
   background: var(--lx-ink);
   transform: translate(-50%, -50%);
-  transition: background 350ms ease;
+  transition: background 300ms ease;
 }
 .lx-blok-dugme::after {
   transform: translate(-50%, -50%) rotate(90deg);
 }
+.lx-blok-baslik:hover .lx-blok-dugme::before,
+.lx-blok-baslik:hover .lx-blok-dugme::after {
+  background: var(--sg-red);
+}
 .lx-blok--acik .lx-blok-dugme {
   transform: rotate(45deg);
-  background: #121212;
-  border-color: #121212;
-}
-.lx-blok--acik .lx-blok-dugme::before,
-.lx-blok--acik .lx-blok-dugme::after {
-  background: #ffffff;
 }
 /* Açılma: yükseklik animasyonu yerine grid satırı 0fr → 1fr */
 .lx-blok-govde {
@@ -2732,7 +2740,7 @@ body.rv-acik [data-revize] { cursor: auto; }
   overflow: hidden;
 }
 .lx-blok-icerik {
-  padding: 0 2px 26px 56px;
+  padding: 0 2px 22px 44px;
   opacity: 0;
   transform: translateY(8px);
   transition: opacity 400ms var(--lx-ease, cubic-bezier(0.2, 0.7, 0.1, 1)) 0ms,
@@ -3103,4 +3111,144 @@ body.rv-acik [data-revize] { cursor: auto; }
 .lx-stand-katman__govde {
   flex: 1 1 auto;
   min-height: 0;
+}
+
+/* ── Ürün kartı başlığı ───────────────────────────────────────────────
+   Slick Gorilla'nın koleksiyon kartında ölçülen değerler:
+     telefon    18px / 30,6px
+     masaüstü   21px / 35,7px
+   İkisinde de harf aralığı yok, renk #1C1C1C, büyük harf, ortalı.
+   Slick'in CSS'i aileyi "Owners" diye yazıyor ama 800 ağırlığı
+   OwnersNarrow-Black dosyasına bağlı — ekrandaki harfler Narrow Black,
+   bizdeki --font-owners-black ile aynı.
+   Sınıf olarak veriliyor çünkü satır içi stil medya sorgusu alamıyor;
+   katmansız tanım Tailwind'in yardımcı sınıflarını da yeniyor.
+   Sabit en az yükseklik iki satır içindir: kısa ve uzun adlı ürünlerde
+   yıldız ve fiyat aynı hizada kalsın. */
+.lx-kart-ad {
+  font-family: var(--font-owners-black);
+  font-weight: 900;
+  font-size: 18px;
+  line-height: 30.6px;
+  letter-spacing: 0;
+  color: #1c1c1c;
+  text-transform: uppercase;
+  /* Sabit yükseklik YOK: Slick'te de yok. Tek satırlık adda ikinci satır
+     kadar boşluk bırakmak başlıkla fiyatın arasını açıyordu. Kartların alt
+     kenarı sepet ikonunun `mt-auto`'suyla hizalanıyor. */
+}
+@media (min-width: 768px) {
+  .lx-kart-ad {
+    font-size: 21px;
+    line-height: 35.7px;
+  }
+}
+
+/* ── Neden Barber Marmara ────────────────────────────────────────────
+   Ürün detayındaki marka kartları. Koyu zemin, kırmızı ikon, üzerine
+   gelince kart yükseliyor ve üstünden kırmızı çizgi geçiyor.
+   Katmansız yazıldı: Tailwind yardımcıları bu değerleri ezmesin. */
+.lx-neden {
+  background: #0c0d0d;
+}
+.lx-neden-baslik {
+  font-family: var(--font-owners-black);
+  font-weight: 900;
+  font-size: clamp(26px, 2.6vw, 38px);
+  line-height: 0.96;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  text-align: center;
+  color: #ffffff;
+  margin-bottom: clamp(26px, 2.6vw, 42px);
+}
+.lx-neden-liste {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 640px) {
+  .lx-neden-liste {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (min-width: 1024px) {
+  .lx-neden-liste {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+.lx-neden-kart {
+  position: relative;
+  overflow: hidden;
+  padding: 26px 22px 28px;
+  border-radius: 16px;
+  background: #141516;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  transition: transform 420ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    background 420ms ease, border-color 420ms ease;
+}
+.lx-neden-kart:hover {
+  transform: translateY(-5px);
+  background: #191a1c;
+  border-color: rgba(255, 255, 255, 0.14);
+}
+.lx-neden-ikon {
+  display: block;
+  width: 26px;
+  height: 26px;
+  margin-bottom: 16px;
+  transition: transform 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.lx-neden-ikon svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--sg-red);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.lx-neden-kart:hover .lx-neden-ikon {
+  transform: scale(1.14) rotate(-4deg);
+}
+.lx-neden-ad {
+  font-family: var(--font-owners);
+  font-weight: 800;
+  font-size: 15px;
+  line-height: 21px;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: #ffffff;
+  margin-bottom: 9px;
+}
+.lx-neden-metin {
+  font-family: var(--font-geist);
+  font-weight: 400;
+  font-size: 13px;
+  line-height: 20.8px;
+  color: rgba(255, 255, 255, 0.62);
+}
+/* Üstten geçen kırmızı çizgi: kapalıyken sıfır genişlikte bekliyor */
+.lx-neden-cizgi {
+  position: absolute;
+  inset: 0 auto auto 0;
+  height: 2px;
+  width: 0;
+  background: var(--sg-red);
+  transition: width 520ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.lx-neden-kart:hover .lx-neden-cizgi {
+  width: 100%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lx-neden-kart,
+  .lx-neden-ikon,
+  .lx-neden-cizgi {
+    transition: none;
+  }
+  .lx-neden-kart:hover {
+    transform: none;
+  }
 }

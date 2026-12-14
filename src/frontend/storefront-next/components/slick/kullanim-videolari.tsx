@@ -21,16 +21,16 @@ import { useT } from "@/lib/i18n/dil";
  */
 export function KullanimVideolari({
   videolar,
-  kapaklar,
   urunAdi,
 }: {
   videolar?: { url: string; posterUrl?: string }[];
-  kapaklar: string[];
   urunAdi: string;
 }) {
   const t = useT();
-  const varVideo = (videolar ?? []).length > 0;
-  const kartlar = varVideo ? videolar!.slice(0, 3) : kapaklar.slice(0, 3).map((u) => ({ url: "", posterUrl: u }));
+  /* Gerçek video yoksa bölüm HİÇ çizilmiyor. Eskiden ürün görsellerinden
+     "yakında" yazan sahte kartlar basıyordu; videosu olmayan üründe boş bir
+     bölüm duruyordu. Her üründe video olmak zorunda değil. */
+  const kartlar = (videolar ?? []).slice(0, 4);
 
   if (!kartlar.length) return null;
 
@@ -38,43 +38,33 @@ export function KullanimVideolari({
     <section className="border-t border-black/10 bg-white">
       <div
         className="sg-container"
-        style={{ paddingTop: "clamp(44px,4.5vw,76px)", paddingBottom: "clamp(44px,4.5vw,76px)" }}
+        style={{ paddingTop: "clamp(34px,3.2vw,52px)", paddingBottom: "clamp(34px,3.2vw,52px)" }}
       >
         <h2
           className="mb-3 text-center uppercase"
           style={{
             fontFamily: "var(--font-owners-black)",
             fontWeight: 900,
-            fontSize: "clamp(26px, 3.4vw, 44px)",
-            lineHeight: 1.05,
+            fontSize: "clamp(22px, 2.2vw, 30px)",
+            lineHeight: 1.1,
             letterSpacing: "-0.01em",
             color: "var(--lx-ink)",
           }}
         >
           {t("Watch it work")}
         </h2>
-        {!varVideo ? (
-          <p
-            className="mb-8 text-center"
-            style={{ fontFamily: "var(--font-geist)", fontWeight: 300, fontSize: "15px", color: "#666" }}
-          >
-            {t("Product videos are on the way.")}
-          </p>
-        ) : (
-          <div className="mb-8" />
-        )}
+        <div className="mb-7" />
 
         {/* Mobilde kaydırmalı şerit, masaüstünde ortalanmış kartlar.
             Grid yerine ortalanmış flex: tek kart kalınca sayfanın solunda
             asılı durmuyor. Kart genişliği KANAR'ın film bloğundan. */}
-        <div className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 md:mx-0 md:flex-wrap md:justify-center md:gap-6 md:overflow-visible md:px-0">
+        <div className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 md:mx-0 md:flex-wrap md:justify-center md:gap-3 md:overflow-visible md:px-0">
           {kartlar.map((k, i) => (
             <VideoKart
               key={k.url || k.posterUrl || i}
               kaynak={k.url}
               poster={k.posterUrl}
               baslik={urunAdi}
-              yakinda={!varVideo}
             />
           ))}
         </div>
@@ -87,12 +77,10 @@ function VideoKart({
   kaynak,
   poster,
   baslik,
-  yakinda,
 }: {
   kaynak: string;
   poster?: string;
   baslik: string;
-  yakinda: boolean;
 }) {
   const t = useT();
   const ref = useRef<HTMLVideoElement | null>(null);
@@ -131,13 +119,16 @@ function VideoKart({
 
   return (
     <div
-      className="relative w-[78vw] shrink-0 snap-center overflow-hidden md:w-[320px]"
+      /* Slick'in şeridinde kartlar küçük ve yan yana dört tane görünüyor;
+         bizimki 320px genişlikte, 9:16'da 569px boyundaydı ve sayfayı
+         yarıyordu. 200px'te kart 356px oluyor. */
+      className="relative w-[46vw] shrink-0 snap-center overflow-hidden md:w-[200px]"
       style={{
         aspectRatio: "9 / 16",
-        borderRadius: 30,
-        border: "1px solid rgba(0,0,0,0.1)",
+        borderRadius: 14,
+        border: "1px solid rgba(0,0,0,0.08)",
         background: "#f3f1ee",
-        boxShadow: "0 70px 120px -70px rgba(0,0,0,0.6)",
+        boxShadow: "0 24px 44px -28px rgba(0,0,0,0.45)",
       }}
     >
       {kaynak ? (
@@ -176,27 +167,9 @@ function VideoKart({
         {baslik}
       </p>
 
-      {yakinda ? (
-        <span
-          className="absolute right-4 top-4 uppercase"
-          style={{
-            padding: "9px 15px",
-            borderRadius: 999,
-            background: "rgba(0,0,0,0.5)",
-            backdropFilter: "blur(8px)",
-            color: "#ffffff",
-            fontFamily: "var(--font-owners)",
-            fontWeight: 700,
-            fontSize: "12px",
-            letterSpacing: "0.1em",
-          }}
-        >
-          {t("Coming soon")}
-        </span>
-      ) : (
-        <button
-          type="button"
-          onClick={sesAc}
+      <button
+        type="button"
+        onClick={sesAc}
           className="absolute right-4 top-4 uppercase"
           style={{
             padding: "9px 15px",
@@ -211,9 +184,8 @@ function VideoKart({
             transition: "background 250ms ease, color 250ms ease",
           }}
         >
-          {sesli ? t("Mute") : t("Sound on")}
-        </button>
-      )}
+        {sesli ? t("Mute") : t("Sound on")}
+      </button>
     </div>
   );
 }
