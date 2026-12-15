@@ -3252,3 +3252,361 @@ body.rv-acik [data-revize] { cursor: auto; }
     transform: none;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Menüde berber direği — "PARTNER" girişinin işareti.
+
+   Levi's'ın kırmızı dilindeki fikir: menüdeki bir giriş sadece bağlantı değil,
+   kendi işareti olan bir şey. Bizim karşılığımız dükkânın kapısındaki dönen
+   direk: yazının soluna dikilen kırmızı-beyaz çapraz bant, imleç gelince
+   dönüyor. Hangi menü girişinde çıkacağını `lib/slick-theme.ts` içindeki
+   `vurgu: "direk"` bayrağı söylüyor — etiket metnine bakılmıyor.
+
+   Katmansız yazıldı: `.lx-*` kuralları Tailwind yardımcı sınıflarını yener.
+--------------------------------------------------------------------------- */
+.lx-direk {
+  position: relative;
+  padding-left: 17px;
+}
+.lx-direk::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 7px;
+  height: 26px;
+  transform: translateY(-50%);
+  background: repeating-linear-gradient(135deg, var(--sg-red) 0 5px, #ffffff 5px 10px);
+  background-size: 200% 200%;
+  transition: background-position 700ms linear;
+}
+.lx-direk:hover::before {
+  background-position: 0 -40px;
+}
+
+/* Mobil menüde satır küçük: direk de küçülüyor */
+@media (max-width: 1023px) {
+  .lx-direk {
+    padding-left: 15px;
+  }
+  .lx-direk::before {
+    width: 6px;
+    height: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lx-direk::before {
+    transition: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Berber rafı — kilitli ürünler, satın alınınca açılıyor.
+
+   Kurgu: raf baştan görünüyor ama ürünler siyah siluet + soru işareti.
+   Berber o ürünü aldığında rafta gerçek görseli çıkıyor. Partner tarafında
+   hepsi kapalı duruyor ve üyeliğe çağırıyor; berber panelinde açılanlar
+   görünüyor.
+
+   Bölüm bilerek alçak: eski 3D stand sayfanın yarısını kaplıyordu.
+   Katmansız yazıldı: `.lx-*` kuralları Tailwind yardımcı sınıflarını yener.
+--------------------------------------------------------------------------- */
+.lx-raf {
+  background: #0c0d0d;
+  color: #fff;
+  overflow: hidden;
+}
+.lx-raf-ic {
+  display: grid;
+  gap: 34px;
+  padding-top: clamp(38px, 3.6vw, 58px);
+  padding-bottom: clamp(38px, 3.6vw, 58px);
+}
+@media (min-width: 900px) {
+  .lx-raf-ic {
+    grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+    gap: 56px;
+    align-items: center;
+  }
+}
+.lx-raf-baslik {
+  font-family: var(--font-owners-black);
+  font-weight: 900;
+  font-size: clamp(24px, 2.4vw, 34px);
+  line-height: 1.04;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  color: #fff;
+  margin: 10px 0 10px;
+}
+.lx-raf-metin {
+  font-family: var(--font-geist);
+  font-weight: 400;
+  font-size: 13px;
+  line-height: 21px;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+/* İlerleme — kaç ürün açıldı */
+.lx-raf-oran {
+  margin-top: 18px;
+}
+.lx-raf-oran-yazi {
+  font-family: var(--font-geist);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.5);
+}
+.lx-raf-cubuk {
+  margin-top: 8px;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+.lx-raf-cubuk span {
+  display: block;
+  height: 100%;
+  background: var(--sg-red);
+  transition: width 700ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Rafın katları */
+.lx-raf-katlar {
+  display: grid;
+  gap: 26px;
+  min-width: 0;
+}
+.lx-raf-kat {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  padding-bottom: 11px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.lx-raf-kat::-webkit-scrollbar {
+  display: none;
+}
+/* Rafın tahtası */
+.lx-raf-kat::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--sg-red) 0%, rgba(225, 6, 0, 0.25) 100%);
+}
+
+.lx-raf-urun {
+  position: relative;
+  flex: 0 0 auto;
+  width: 84px;
+  height: 84px;
+  display: grid;
+  place-items: center;
+  /* `overflow: hidden` şart: ürün görseli yüzde yükseklikle kutudan taşıyordu
+     (grid satır yüksekliği içeriğe bağlı olunca hesap dönüyor). */
+  overflow: hidden;
+  background: #141516;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1), border-color 300ms ease;
+}
+@media (min-width: 900px) {
+  .lx-raf-urun {
+    width: 96px;
+    height: 96px;
+  }
+}
+.lx-raf-urun img {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  padding: 7px;
+}
+
+/* Kilitli: siyah kutu, ortada soru işareti */
+.lx-raf-urun[data-acik="hayir"] {
+  background: #000;
+}
+.lx-raf-soru {
+  font-family: var(--font-owners-black);
+  font-weight: 900;
+  font-size: 26px;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.16);
+  transition: color 300ms ease, transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.lx-raf-urun[data-acik="hayir"]:hover {
+  border-color: rgba(225, 6, 0, 0.5);
+}
+.lx-raf-urun[data-acik="hayir"]:hover .lx-raf-soru {
+  color: var(--sg-red);
+  transform: scale(1.18);
+}
+
+/* Açık: imleçle yükseliyor, adı altında beliriyor */
+.lx-raf-urun[data-acik="evet"] {
+  /* Ürün görselleri beyaz zeminli geliyor; kutuyu da beyaz yapınca açılan
+     ürün "ışığı yanmış" gibi duruyor ve kilitli siyah kutularla zıtlaşıyor. */
+  background: #fff;
+  border-color: rgba(255, 255, 255, 0.18);
+}
+.lx-raf-urun[data-acik="evet"]:hover {
+  transform: translateY(-5px);
+  border-color: var(--sg-red);
+}
+.lx-raf-ad {
+  position: absolute;
+  left: 50%;
+  bottom: -19px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-family: var(--font-geist);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.72);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 240ms ease;
+}
+.lx-raf-urun[data-acik="evet"]:hover .lx-raf-ad {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lx-raf-urun,
+  .lx-raf-soru,
+  .lx-raf-ad,
+  .lx-raf-cubuk span {
+    transition: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Ödül yolu — sadakat kademeleri kapalı kutu olarak.
+
+   Oyunlardaki ödül yolu mantığı: her kademe bir kutu. Harcama o eşiğe
+   gelmeden kutu karanlık ve üstünde soru işareti var; eşiğe gelince açılıyor
+   ve içindeki indirim oranı görünüyor. Hedef tutar kilitliyken de yazıyor —
+   neyin peşinde olduğunu bilmeden oynanmaz.
+
+   Katmansız yazıldı: `.lx-*` kuralları Tailwind yardımcı sınıflarını yener.
+--------------------------------------------------------------------------- */
+.lx-odul {
+  position: relative;
+}
+.lx-odul-liste {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 640px) {
+  .lx-odul-liste {
+    gap: 16px;
+  }
+}
+
+/* Kutuların arkasından geçen yol */
+.lx-odul-ray {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 34px;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.13);
+  overflow: hidden;
+}
+.lx-odul-ray span {
+  display: block;
+  height: 100%;
+  background: var(--sg-red);
+  transition: width 800ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.lx-odul-kutu {
+  position: relative;
+  display: grid;
+  place-items: center;
+  gap: 9px;
+  padding: 16px 8px 15px;
+  background: #000;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  text-align: center;
+  transition: transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1), border-color 320ms ease,
+    background-color 320ms ease;
+}
+.lx-odul-kutu:hover {
+  transform: translateY(-4px);
+}
+
+/* Kutunun yüzü: kilitliyken soru işareti, açıkken oran */
+.lx-odul-yuz {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  font-family: var(--font-owners-black);
+  font-weight: 900;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.2);
+  font-size: 22px;
+  transition: color 320ms ease, border-color 320ms ease, transform 320ms ease;
+}
+.lx-odul-ad {
+  font-family: var(--font-owners);
+  font-weight: 500;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.45);
+}
+.lx-odul-hedef {
+  font-family: var(--font-geist);
+  font-size: 11px;
+  line-height: 1.3;
+  color: rgba(255, 255, 255, 0.38);
+}
+
+/* Açılmış kademe */
+.lx-odul-kutu[data-acik="evet"] {
+  background: #141516;
+  border-color: rgba(225, 6, 0, 0.45);
+}
+.lx-odul-kutu[data-acik="evet"] .lx-odul-yuz {
+  color: var(--sg-red);
+  border-color: var(--sg-red);
+  font-size: 16px;
+}
+.lx-odul-kutu[data-acik="evet"] .lx-odul-ad {
+  color: #fff;
+}
+
+/* Şu an bulunulan kademe — hafif vurgulu */
+.lx-odul-kutu[data-simdi="evet"] {
+  border-color: var(--sg-red);
+}
+
+/* Kilitliye imleç gelince soru işareti kırmızıya dönüyor */
+.lx-odul-kutu[data-acik="hayir"]:hover .lx-odul-yuz {
+  color: var(--sg-red);
+  border-color: rgba(225, 6, 0, 0.55);
+  transform: scale(1.1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lx-odul-kutu,
+  .lx-odul-yuz,
+  .lx-odul-ray span {
+    transition: none;
+  }
+}

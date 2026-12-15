@@ -16,9 +16,12 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { KADEMELER } from "@/lib/berber";
 import { basvuruDurumu } from "@/lib/berber-dogrulama";
 import { berberDurumu, DONEM_AY } from "@/lib/berber-puan";
+import { acilanUrunler } from "@/lib/raf";
+import { OdulYolu } from "@/components/slick/odul-yolu";
+import { Raf } from "@/components/slick/raf";
+import type { Product } from "@/types/commerce";
 import { BerberBasvuruDurumu } from "@/components/slick/berber-basvuru-durumu";
 import { useT } from "@/lib/i18n/dil";
 import { formatMoney } from "@/lib/money";
@@ -26,7 +29,7 @@ import { useKoyuUstBildir } from "@/lib/use-koyu-ust";
 import { useAuthStore } from "@/store/auth-store";
 import "@/components/slick/berber.css";
 
-export function BerberPanel() {
+export function BerberPanel({ rafUrunleri = [] }: { rafUrunleri?: Product[] }) {
   useKoyuUstBildir();
   const t = useT();
   const router = useRouter();
@@ -149,26 +152,16 @@ export function BerberPanel() {
                       : t("You're on our best terms. Thanks for sticking with us.")}
                 </p>
 
-                {/* Kademe şeridi: nerede olduğun bir bakışta */}
-                <ol className="m-0 mt-6 flex list-none gap-2 p-0">
-                  {KADEMELER.map((k) => (
-                    <li
-                      key={k.kod}
-                      className="flex-1 px-3 py-2.5 text-center"
-                      style={{
-                        border: `1px solid ${k.kod === kademe.kod ? "var(--sg-red)" : "rgba(255,255,255,0.14)"}`,
-                        background: k.kod === kademe.kod ? "rgba(225,6,0,0.14)" : "transparent",
-                        fontFamily: "var(--font-owners)",
-                        fontSize: 11,
-                        letterSpacing: "0.12em",
-                        textTransform: "uppercase",
-                        color: k.kod === kademe.kod ? "#fff" : "rgba(255,255,255,0.5)",
-                      }}
-                    >
-                      {t(k.ad)}
-                    </li>
-                  ))}
-                </ol>
+                {/* Ödül yolu: kademeler kapalı kutu, eşiğe gelince açılıyor.
+                    Eskiden düz bir kademe şeridiydi — hepsi aynı anda
+                    görünüyordu, kazanılacak bir şey hissi yoktu. */}
+                <div className="mt-7">
+                  <p className="lx-eyebrow mb-3">{t("Reward track")}</p>
+                  <OdulYolu durum={durum} />
+                  <p className="mt-3 text-[12px]" style={{ color: "rgba(255,255,255,0.45)" }}>
+                    {t("Every tier opens at a spend. The locked ones show what you're aiming at, not what's inside.")}
+                  </p>
+                </div>
               </div>
             </div>
 
@@ -193,6 +186,13 @@ export function BerberPanel() {
             <p className="mt-10 max-w-[70ch] text-[13px] leading-relaxed" style={{ color: "rgba(255,255,255,0.5)" }}>
               {t("Tier pricing is applied to your basket as a discount once you're signed in, and it carries through to checkout.")}
             </p>
+            {/* Berberin kendi rafı: aldığı ürünler açık, almadıkları kapalı */}
+            {rafUrunleri.length ? (
+              <div className="mt-3">
+                <Raf urunler={rafUrunleri} acik={acilanUrunler(musteri)} mod="berber" />
+              </div>
+            ) : null}
+
           </>
         )}
       </div>

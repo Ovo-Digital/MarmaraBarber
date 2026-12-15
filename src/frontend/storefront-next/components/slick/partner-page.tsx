@@ -19,8 +19,11 @@ import { useT } from "@/lib/i18n/dil";
 import { useKoyuUstBildir } from "@/lib/use-koyu-ust";
 import { toptanOrtagiMi } from "@/lib/wholesale";
 import { useAuthStore } from "@/store/auth-store";
+import { useState } from "react";
+import { BerberStand3D } from "@/components/slick/berber-stand-3d";
+import type { Product } from "@/types/commerce";
 
-export function PartnerPage() {
+export function PartnerPage({ standUrunleri = [] }: { standUrunleri?: Product[] }) {
   useKoyuUstBildir();
   const t = useT();
   const router = useRouter();
@@ -29,6 +32,9 @@ export function PartnerPage() {
   const logout = useAuthStore((s) => s.logout);
   const setCustomer = useAuthStore((s) => s.setCustomer);
   const ortak = toptanOrtagiMi(musteri);
+  /* Stand sahnesi ~18 MB: sekmeye basılmadan yüklenmiyor, panelin geri
+     kalanı hafif kalıyor (Kanar'ın notu). */
+  const [sekme, setSekme] = useState<"panel" | "stand">("panel");
 
   const kartlar = [
     { baslik: "Shop the range", metin: "Browse and order the full catalogue.", href: "/products" },
@@ -86,7 +92,33 @@ export function PartnerPage() {
               </button>
             </div>
 
-            <ul className="mt-12 m-0 grid list-none gap-3 p-0 sm:grid-cols-2">
+            {/* Panel / Stand sekmeleri */}
+            <div role="tablist" aria-label={t("Partner portal")} className="lx-sekmeler lx-sekmeler--koyu mt-12">
+              {(
+                [
+                  ["panel", t("Your panel")],
+                  ["stand", t("Your stand")],
+                ] as ["panel" | "stand", string][]
+              ).map(([id, etiket]) => (
+                <button
+                  key={id}
+                  type="button"
+                  role="tab"
+                  aria-selected={sekme === id}
+                  onClick={() => setSekme(id)}
+                  className="lx-sekme"
+                >
+                  {etiket}
+                </button>
+              ))}
+            </div>
+
+            {sekme === "stand" ? (
+              <div className="mt-10">
+                <BerberStand3D urunler={standUrunleri} />
+              </div>
+            ) : (
+            <ul className="mt-10 m-0 grid list-none gap-3 p-0 sm:grid-cols-2">
               {kartlar.map((k) => (
                 <li key={k.href}>
                   <Link href={k.href} className="lx-ortak-kart flex h-full flex-col justify-between gap-8 p-7 sm:p-9">
@@ -103,10 +135,13 @@ export function PartnerPage() {
                 </li>
               ))}
             </ul>
+            )}
 
-            <p className="mt-10 text-[13px]" style={{ color: "rgba(255,255,255,0.5)" }}>
-              {t("Prices shown are retail prices. Your partner terms are applied by our team on your order.")}
-            </p>
+            {sekme === "panel" ? (
+              <p className="mt-10 text-[13px]" style={{ color: "rgba(255,255,255,0.5)" }}>
+                {t("Prices shown are retail prices. Your partner terms are applied by our team on your order.")}
+              </p>
+            ) : null}
           </>
         )}
       </div>

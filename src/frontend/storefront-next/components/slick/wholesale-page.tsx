@@ -24,6 +24,8 @@ import { useEffect, useRef, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { ApplicationForm } from "@/components/slick/application-form";
 import { GorusmeTakvimi } from "@/components/slick/gorusme-takvim";
+import { Raf } from "@/components/slick/raf";
+import type { Product } from "@/types/commerce";
 import { LxEtiket, LxHata, lxAlanKoyu } from "@/components/slick/auth-form";
 import { DEMO_MUSTERI, demoGirisi } from "@/lib/demo-customer";
 import { useT } from "@/lib/i18n/dil";
@@ -36,7 +38,7 @@ import { useShopifyCartStore } from "@/store/shopify-cart-store";
 
 type Sekme = "giris" | "basvuru" | "gorusme";
 
-export function WholesalePage() {
+export function WholesalePage({ standUrunleri = [] }: { standUrunleri?: Product[] }) {
   // Sayfanın üstü koyu: başlık şeffaf durup bandın üzerinde yüzsün
   useKoyuUstBildir();
   const t = useT();
@@ -199,7 +201,22 @@ export function WholesalePage() {
         </div>
       </section>
 
-      {/* ── 3. Ortak girişi / başvuru ─────────────────────────────────── */}
+      {/* ── 3. Berber rafı ────────────────────────────────────────────
+          15 Ara: 3D stand sahnesi buradan kaldırıldı. Sayfanın yarısını
+          kaplıyordu ve Volkan "yüksekliği o kadar fazla olmasın" dedi.
+          Yerine alçak raf geldi: ürünler kilitli, satın alınınca açılıyor.
+          Ziyaretçide hepsi kapalı — rafı açmak için üyeliğe çağırıyor.
+          Girişli ortağa gösterilmiyor; onun kendi rafı panelinde. */}
+      {hydrated && musteri && ortak ? null : standUrunleri.length ? (
+        <Raf
+          urunler={standUrunleri}
+          acik={new Set()}
+          mod="kilitli"
+          eylem={{ etiket: t("Apply as a barber"), href: "/uye-ol?tur=berber" }}
+        />
+      ) : null}
+
+      {/* ── 4. Ortak girişi / başvuru ─────────────────────────────────── */}
       <section
         id="portal"
         ref={portalRef}

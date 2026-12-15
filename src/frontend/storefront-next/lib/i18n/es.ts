@@ -84,6 +84,10 @@ export const ES: Record<string, string> = {
   "ABOUT": "NOSOTROS",
   "CONTACT": "CONTACTO",
   "COLOGNE": "COLONIA",
+  "HAIR STYLING": "ESTILIZADO",
+  "BEARD": "BARBA",
+  "SHAVING": "AFEITADO",
+  "HOME FRAGRANCE": "AROMA DE HOGAR",
   "Bulk cologne": "Colonia a granel",
   "Spray cologne": "Colonia en spray",
   "Cream cologne": "Colonia en crema",
@@ -912,4 +916,20 @@ export const ES: Record<string, string> = {
   "We export across six continents to 62 countries — the same formulas, the same production line, wherever you buy them.": "Exportamos a 62 países en seis continentes: las mismas fórmulas y la misma línea de producción, los compres donde los compres.",
   "The whole range, one house": "Toda la gama, una sola casa",
   "Cologne, fragrance, styling, shaving, hair care, beard oil and textiles — all from a single manufacturer, so the range works together.": "Colonia, perfume, fijación, afeitado, cuidado capilar, aceite de barba y textiles: todo de un solo fabricante, para que la gama funcione en conjunto.",
+
+  /* Berber rafı — kilitli ürünler, satın alınınca açılıyor */
+  "Barber shelf": "Estante del barbero",
+  "Your shelf is waiting": "Tu estante te espera",
+  "Your shelf": "Tu estante",
+  "Every product you order opens up on your shelf. Join the barber programme to start filling it.": "Cada producto que pidas se desbloquea en tu estante. Únete al programa de barberos para empezar a llenarlo.",
+  "Every product you order opens up here. The ones still dark are the ones you haven't tried yet.": "Cada producto que pidas se desbloquea aquí. Los que siguen oscuros son los que aún no has probado.",
+  "{open} of {total} open": "{open} de {total} desbloqueados",
+  "Not opened yet": "Aún no desbloqueado",
+
+  /* Ödül yolu — kapalı kademe kutuları */
+  "Locked": "Bloqueado",
+  "Open": "Desbloqueado",
+  "At {amount}": "Al llegar a {amount}",
+  "Reward track": "Ruta de recompensas",
+  "Every tier opens at a spend. The locked ones show what you're aiming at, not what's inside.": "Cada nivel se desbloquea al alcanzar un gasto. Los bloqueados muestran la meta, no lo que hay dentro.",
 };

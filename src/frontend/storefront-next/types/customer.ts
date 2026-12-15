@@ -20,6 +20,13 @@ export interface CustomerOrder {
   totalPrice: number;
   currencyCode: string;
   statusUrl: string;
+  /**
+   * Siparişteki ürünlerin handle'ları.
+   *
+   * Berber rafı bunu kullanıyor: alınan ürün rafta açılıyor. Shopify'dan
+   * gelmeyen eski siparişlerde boş olabilir, o yüzden isteğe bağlı.
+   */
+  urunler?: string[];
 }
 
 export interface Customer {

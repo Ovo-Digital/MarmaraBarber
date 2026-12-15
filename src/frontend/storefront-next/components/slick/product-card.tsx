@@ -166,7 +166,7 @@ export function SlickProductCard({
 
       {/* Slick'teki kart sırası: görsel · ad · yıldız+yorum · fiyat.
           Kart içi boşluk 20px — Slick'in kartında ölçülen değer. */}
-      <div className="flex flex-1 flex-col px-1 pb-1 text-center" style={{ paddingTop: 20, gap: 20 }}>
+      <div className="flex flex-col px-1 pb-1 text-center" style={{ paddingTop: 12, gap: 10 }}>
         <Link href={`/products/${product.handle}`}>
           {/* Ölçüler app/globals.css içindeki .lx-kart-ad kuralında;
               telefon ve masaüstünde farklı olduğu için satır içi stil değil. */}
@@ -199,9 +199,11 @@ export function SlickProductCard({
         </div>
 
         {showAddToCart && (
-          /* `mt-auto`: sepet ikonu kartın en altına yapışıyor, böylece
-             yorumu olan ve olmayan kartlar alt kenarda aynı hizada duruyor. */
-          <div className="mt-auto flex justify-center pt-1">
+          /* İkon fiyatın hemen altında. Daha önce `mt-auto` ile kartın en
+             altına yapışıyordu; bu, yorumu olmayan kartlarda fiyatla ikon
+             arasında kocaman bir boşluk bırakıyordu. Ürünleri ayıran boşluk
+             kartın içinde değil, ızgaranın satır aralığında veriliyor. */
+          <div className="flex justify-center">
             <button
               type="button"
               disabled={!product.availableForSale}
@@ -235,7 +237,7 @@ export function SlickProductCard({
 
 export function SlickProductGrid({ products }: { products: Product[] }) {
   return (
-    <div className="grid grid-cols-2 gap-x-[5px] gap-y-[9px] md:grid-cols-3 md:gap-x-3 md:gap-y-[14px] lg:grid-cols-4">
+    <div className="grid grid-cols-2 gap-x-[5px] gap-y-9 md:grid-cols-3 md:gap-x-3 md:gap-y-12 lg:grid-cols-4">
       {products.map((product) => (
         <SlickProductCard key={product.id} product={product} />
       ))}

@@ -20,6 +20,12 @@ export type NavItem = {
   label: string;
   href: string;
   children?: { label: string; href: string; children?: NavChild[] }[];
+  /**
+   * Menüde öne çıksın mı. "direk" = yazının soluna berber direği şeridi
+   * (kırmızı-beyaz çapraz bant, imleçle dönüyor). Etiket adına bakarak
+   * değil bu bayrakla karar veriliyor — menü metni değişince bozulmasın.
+   */
+  vurgu?: "direk";
 };
 
 /** Slick düzeni: logo sol → tüm linkler yan yana → ikonlar sağ */
@@ -28,69 +34,39 @@ export const MAIN_NAV: NavItem[] = [
     label: "SHOP",
     href: "/products",
     children: [
-      {
-        label: "COLOGNE",
-        href: "/collections/dokme-kolonya",
-        children: [
-          { label: "Bulk cologne", href: "/collections/dokme-kolonya" },
-          { label: "Spray cologne", href: "/products?type=Sprey%20Kolonya" },
-          { label: "Cream cologne", href: "/products?type=Krem%20Kolonya" },
-        ],
-      },
-      {
-        label: "HAIR",
-        href: "/products?type=Sa%C3%A7%20%C5%9Eekillendirici",
-        children: [
-          { label: "Styling", href: "/products?type=Sa%C3%A7%20%C5%9Eekillendirici" },
-          { label: "Blow-dry lotion", href: "/collections/fon-suyu" },
-          { label: "Shampoo", href: "/products?type=%C5%9Eampuan" },
-          { label: "Colour spray", href: "/collections/gecici-renkli-sac-spreyi" },
-        ],
-      },
-      {
-        label: "SKIN & BEARD",
-        href: "/collections/cilt-bakimi-1",
-        children: [
-          { label: "Skin care", href: "/collections/cilt-bakimi-1" },
-          { label: "Beard oil", href: "/collections/sakal-yagi-1" },
-          { label: "Shave gel", href: "/products?type=T%C4%B1ra%C5%9F%20Jeli" },
-        ],
-      },
-      {
-        label: "ACCESSORIES",
-        href: "/collections/aksesuar",
-        children: [
-          { label: "Apron", href: "/products?type=Apron" },
-          { label: "Cape", href: "/products?type=Penuar" },
-          { label: "Brush", href: "/products?type=F%C4%B1r%C3%A7a" },
-        ],
-      },
+      { label: "COLOGNE", href: "/collections/kolonya" },
       { label: "FRAGRANCE", href: "/collections/parfum" },
-      { label: "KITS", href: "/collections/paketler" },
+      { label: "HAIR STYLING", href: "/collections/sac-sekillendirici" },
+      { label: "HAIR CARE", href: "/collections/sac-bakimi" },
+      { label: "BEARD", href: "/collections/sakal-bakim" },
+      { label: "SHAVING", href: "/collections/tiras" },
+      { label: "ACCESSORIES", href: "/collections/aksesuar" },
+      { label: "HOME FRAGRANCE", href: "/collections/ev-kokusu" },
     ],
   },
-  { label: "BUNDLE & SAVE", href: "/collections/paketler" },
-  { label: "PARTNER", href: "/wholesale" },
+  { label: "PARTNER", href: "/wholesale", vurgu: "direk" },
   { label: "ABOUT", href: "/hakkimizda" },
   { label: "CONTACT", href: "/iletisim" },
 ];
 
 /** Geriye uyumluluk */
 export const MAIN_NAV_LEFT = MAIN_NAV.filter((i) =>
-  ["SHOP", "BUNDLE & SAVE"].includes(i.label),
+  ["SHOP"].includes(i.label),
 );
 export const MAIN_NAV_RIGHT = MAIN_NAV.filter(
-  (i) => !["SHOP", "BUNDLE & SAVE"].includes(i.label),
+  (i) => !["SHOP"].includes(i.label),
 );
 
 /** Mega menu — Slick: düz kategori linkleri (2 kolon) + sağda featured kartlar */
 export const MEGA_LINKS = [
-  { label: "STYLING", href: "/products?type=Sa%C3%A7%20%C5%9Eekillendirici" },
-  { label: "HAIR CARE", href: "/collections/fon-suyu" },
-  { label: "SETS & BUNDLES", href: "/collections/paketler" },
-  { label: "SKIN", href: "/collections/cilt-bakimi-1" },
-  { label: "ACCESSORIES", href: "/collections/aksesuar" },
+  { label: "COLOGNE", href: "/collections/kolonya" },
   { label: "FRAGRANCE", href: "/collections/parfum" },
+  { label: "HAIR STYLING", href: "/collections/sac-sekillendirici" },
+  { label: "HAIR CARE", href: "/collections/sac-bakimi" },
+  { label: "BEARD", href: "/collections/sakal-bakim" },
+  { label: "SHAVING", href: "/collections/tiras" },
+  { label: "ACCESSORIES", href: "/collections/aksesuar" },
+  { label: "HOME FRAGRANCE", href: "/collections/ev-kokusu" },
 ];
 
 export const MEGA_FEATURED = [
@@ -107,11 +83,14 @@ export const MEGA_FEATURED = [
 ];
 
 export const HOME_CATEGORY_TABS = [
-  { label: "STYLING", href: "/products?type=Sa%C3%A7%20%C5%9Eekillendirici" },
-  { label: "CARE", href: "/collections/fon-suyu" },
-  { label: "SKIN", href: "/collections/cilt-bakimi-1" },
+  { label: "COLOGNE", href: "/collections/kolonya" },
+  { label: "FRAGRANCE", href: "/collections/parfum" },
+  { label: "HAIR STYLING", href: "/collections/sac-sekillendirici" },
+  { label: "HAIR CARE", href: "/collections/sac-bakimi" },
+  { label: "BEARD", href: "/collections/sakal-bakim" },
+  { label: "SHAVING", href: "/collections/tiras" },
   { label: "ACCESSORIES", href: "/collections/aksesuar" },
-  { label: "SETS", href: "/collections/paketler" },
+  { label: "HOME FRAGRANCE", href: "/collections/ev-kokusu" },
 ];
 
 export const HOME_SHOP_TILES = [

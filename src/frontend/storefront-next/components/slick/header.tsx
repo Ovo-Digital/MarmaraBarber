@@ -523,7 +523,7 @@ export function SlickHeader({
                     data-no-transition={isShop ? "true" : undefined}
                     className={`sg-header-link relative transition-opacity hover:opacity-70 ${
                       active ? "opacity-100" : ""
-                    }`}
+                    } ${item.vurgu === "direk" ? "lx-direk" : ""}`}
                     onClick={(e) => {
                       if (isShop) {
                         e.preventDefault();
@@ -610,7 +610,6 @@ export function SlickHeader({
                       : [
                           { etiket: "Sign in", href: "/login" },
                           { etiket: "Create account", href: "/uye-ol" },
-                          { etiket: "Wholesale partner login", href: "/wholesale?tab=login#portal" },
                         ]
                     ).map((satir) => (
                       <li key={satir.href}>
@@ -906,7 +905,9 @@ export function SlickHeader({
                   ) : (
                     <Link
                       href={item.href}
-                      className="sg-nav block py-3 text-[13px]"
+                      className={`sg-nav block py-3 text-[13px] ${
+                        item.vurgu === "direk" ? "lx-direk" : ""
+                      }`}
                       onClick={() => setMenuOpen(false)}
                     >
                       {t(item.label)}

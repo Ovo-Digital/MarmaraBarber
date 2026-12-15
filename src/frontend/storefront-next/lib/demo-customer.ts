@@ -43,6 +43,8 @@ export const DEMO_MUSTERI: Customer = {
       totalPrice: 9800,
       currencyCode: "TRY",
       statusUrl: "#",
+      /* Raf oyunu demoda da çalışsın: bu ürünler açık görünüyor. */
+      urunler: ["bej-onluk", "564-tras-fircari"],
     },
     {
       orderNumber: 1026,
@@ -52,6 +54,7 @@ export const DEMO_MUSTERI: Customer = {
       totalPrice: 16400,
       currencyCode: "TRY",
       statusUrl: "#",
+      urunler: ["954-tras-fircari", "barberfade-firca-r", "032-tarak"],
     },
     {
       orderNumber: 1042,
@@ -61,6 +64,7 @@ export const DEMO_MUSTERI: Customer = {
       totalPrice: 84.5,
       currencyCode: "TRY",
       statusUrl: "#",
+      urunler: ["beyaz-boyun-bandi"],
     },
     {
       orderNumber: 1051,
@@ -80,7 +84,15 @@ export function demoModu(arama: string | null): boolean {
 }
 
 /**
- * Geliştirmede tanımlı e-posta ile giriş denendi mi?
+ * Geliştirme girişi açık mı?
+ *
+ * Giriş alanları bunu soruyor: açıksa alan `email` yerine `text` oluyor ki
+ * "volkan" gibi e-posta olmayan kısa bir ad yazılabilsin. Üretim
+ * derlemesinde her zaman false, alan yine e-posta olarak doğrulanıyor.
+ */
+
+/**
+ * Geliştirmede tanımlı kullanıcı adı ile giriş denendi mi?
  *
  * Shopify'a istek gitmez, mağazada kayıt oluşmaz. Şifre KONTROL EDİLMİYOR ve
  * hiçbir yerde saklanmıyor — sadece e-posta eşleşmesine bakılıyor, böylece
@@ -88,6 +100,13 @@ export function demoModu(arama: string | null): boolean {
  *
  * Üretim derlemesinde tamamen kapalı.
  */
+export function devGirisiAcik(): boolean {
+  return (
+    process.env.NODE_ENV !== "production" &&
+    Boolean(process.env.NEXT_PUBLIC_DEV_LOGIN_EMAIL?.trim())
+  );
+}
+
 export function demoGirisi(email: string): boolean {
   if (process.env.NODE_ENV === "production") return false;
   const tanimli = process.env.NEXT_PUBLIC_DEV_LOGIN_EMAIL?.trim().toLowerCase();

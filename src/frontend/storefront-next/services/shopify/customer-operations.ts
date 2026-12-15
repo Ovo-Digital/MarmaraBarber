@@ -43,6 +43,16 @@ function mapCustomer(node: Record<string, unknown>): Customer {
         totalPrice: parseFloat(total.amount),
         currencyCode: total.currencyCode,
         statusUrl: o.statusUrl as string,
+        /* Satırlardaki ürün handle'ları — raf oyunu hangi ürünün alındığını
+           buradan biliyor. Silinmiş ürünün varyantı null gelebiliyor. */
+        urunler: (
+          (o.lineItems as { edges: { node: Record<string, unknown> }[] } | undefined)?.edges ?? []
+        )
+          .map((l) => {
+            const v = l.node.variant as { product?: { handle?: string } } | null;
+            return v?.product?.handle;
+          })
+          .filter((h): h is string => Boolean(h)),
       } satisfies CustomerOrder;
     }),
   };
@@ -100,7 +110,12 @@ export async function customerGet(client: GraphQLClient, accessToken: string): P
         defaultAddress { id firstName lastName company address1 address2 city province zip country phone }
         addresses(first:20){ edges { node { id firstName lastName company address1 address2 city province zip country phone } } }
         orders(first:10,sortKey:PROCESSED_AT,reverse:true){
-          edges { node { orderNumber processedAt financialStatus fulfillmentStatus statusUrl totalPrice { amount currencyCode } } }
+          edges { node {
+            orderNumber processedAt financialStatus fulfillmentStatus statusUrl
+            totalPrice { amount currencyCode }
+            # Raf oyunu için: hangi ürün alınmış
+            lineItems(first:50){ edges { node { variant { product { handle } } } } }
+          } }
         }
       }
     }`,

@@ -45,7 +45,7 @@ export function BerberFiyat({
     return (
       <p className="mt-2 text-[12px]" style={{ color: "rgba(20,17,15,0.5)" }}>
         {t("Barber or shop owner?")}{" "}
-        <Link href="/berber" className="underline underline-offset-4" style={{ color: "var(--lx-ink)" }}>
+        <Link href="/uye-ol?tur=berber" className="underline underline-offset-4" style={{ color: "var(--lx-ink)" }}>
           {t("Get up to −{rate}% on the range", { rate: String(EN_IYI_ORAN) })}
         </Link>
       </p>

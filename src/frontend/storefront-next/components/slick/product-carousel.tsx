@@ -112,7 +112,7 @@ export function ProductCarousel({
   if (!products.length) return null;
 
   return (
-    <section style={{ paddingTop: "clamp(40px, 3.2vw, 60px)", paddingBottom: "clamp(40px, 3.2vw, 60px)" }}>
+    <section style={{ paddingTop: "clamp(22px, 1.7vw, 30px)", paddingBottom: "clamp(22px, 1.7vw, 30px)" }}>
       <div className="sg-container">
         {/* Editoryal başlık: küçük etiket üstte, büyük başlık altta, sola hizalı.
             Ortalı başlık yerine bu — lüks markalarda okuma ritmi soldan başlar. */}
@@ -123,7 +123,7 @@ export function ProductCarousel({
 
         <div
           className="relative"
-          style={{ marginTop: "clamp(20px, 2vw, 30px)" }}
+          style={{ marginTop: "clamp(12px, 1.2vw, 18px)" }}
           onMouseEnter={() => setPaused(true)}
           onMouseLeave={() => setPaused(false)}
           onFocusCapture={() => setPaused(true)}
@@ -138,7 +138,12 @@ export function ProductCarousel({
             {loop.map((product, i) => (
               <div
                 key={`${product.id}-${i}`}
-                className="w-[70%] shrink-0 sm:w-[42%] md:w-[30%] lg:w-[23%]"
+                /* `max-w`: genişlik yüzdeyle verilince büyük ekranda kart
+                   kocaman oluyordu — görsel 1:1 olduğu için yükseklik de
+                   onunla birlikte büyüyor ve şerit sayfanın yarısını
+                   kaplıyordu. Üst sınır koyunca şerit her ekranda aynı
+                   boyda duruyor, fazla yer yan boşluğa gidiyor. */
+                className="w-[62%] max-w-[205px] shrink-0 sm:w-[36%] md:w-[25%] lg:w-[19%]"
                 aria-hidden={i >= products.length}
               >
                 <SlickProductCard product={product} showAddToCart />

@@ -1,7 +1,10 @@
 "use client";
 
 /**
- * Üyelik yolu seçimi — /uye-ol ve /login sayfalarının üstünde duruyor.
+ * Üyelik yolu seçimi — SADECE /uye-ol ekranında.
+ *
+ * 15 Ara: giriş sayfasındaki sürümü kaldırıldı (Volkan: ayrım üye olda
+ * olsun, girişte tek form dursun). O yüzden `giris` bayrağı da silindi.
  *
  * İki hesap türü var ve koşulları farklı: normal müşteri formu doldurup
  * anında hesap açıyor, berber başvuru veriyor ve onaydan sonra kademesi
@@ -19,8 +22,6 @@ import "@/components/slick/berber.css";
 export function UyelikSecim({
   /** Hangi yol seçili: bulunulan sayfa */
   aktif,
-  /** Giriş sayfasında mı — başlıklar "giriş yap" diye değişiyor */
-  giris = false,
   /**
    * Verilirse kartlar bağlantı değil düğme olur ve seçim AYNI SAYFADA
    * yapılır. Üye ol ekranında böyle: berberi uzun tanıtım sayfasına
@@ -29,7 +30,6 @@ export function UyelikSecim({
   onSec,
 }: {
   aktif: "musteri" | "berber";
-  giris?: boolean;
   onSec?: (yol: "musteri" | "berber") => void;
 }) {
   const t = useT();
@@ -38,18 +38,15 @@ export function UyelikSecim({
     {
       kod: "musteri" as const,
       baslik: t("I'm a customer"),
-      metin: giris
-        ? t("Your orders, addresses and wishlist.")
-        : t("Shop for yourself. Retail pricing, instant account."),
-      href: giris ? "/login" : "/uye-ol",
+      metin: t("Shop for yourself. Retail pricing, instant account."),
+      href: "/uye-ol",
     },
     {
       kod: "berber" as const,
       baslik: t("I'm a barber"),
-      metin: giris
-        ? t("Tier pricing, your stand and loyalty points.")
-        : t("Order for your shop. Barber pricing after approval."),
-      href: giris ? "/berber?tab=login#portal" : "/berber#portal",
+      metin: t("Order for your shop. Barber pricing after approval."),
+      /* /berber artık sadece giriş; başvuru bu sayfanın kendi formunda. */
+      href: "/uye-ol?tur=berber",
     },
   ];
 
