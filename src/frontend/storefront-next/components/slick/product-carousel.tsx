@@ -123,7 +123,7 @@ export function ProductCarousel({
 
         <div
           className="relative"
-          style={{ marginTop: "clamp(12px, 1.2vw, 18px)" }}
+          style={{ marginTop: "clamp(26px, 2.6vw, 42px)" }}
           onMouseEnter={() => setPaused(true)}
           onMouseLeave={() => setPaused(false)}
           onFocusCapture={() => setPaused(true)}
@@ -133,7 +133,7 @@ export function ProductCarousel({
             ref={scrollerRef}
             onWheel={nudge}
             onPointerDown={nudge}
-            className="flex gap-4 overflow-x-auto pb-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className="flex gap-8 overflow-x-auto pb-2 md:gap-10 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
             {loop.map((product, i) => (
               <div
