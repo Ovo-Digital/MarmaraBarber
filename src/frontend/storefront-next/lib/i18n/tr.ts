@@ -282,6 +282,7 @@ export const TR: Record<string, string> = {
   "Price": "Fiyat",
   "Category": "Kategori",
   "Size": "Boyut",
+  "Scent": "Koku",
   "Sort": "Sırala",
   "Featured": "Öne çıkanlar",
   "Price: low to high": "Fiyat: düşükten yükseğe",

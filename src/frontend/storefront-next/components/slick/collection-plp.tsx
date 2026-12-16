@@ -17,6 +17,7 @@ import {
   type SlickPlpSort,
 } from "@/lib/slick-plp";
 import { useShopifyCartStore } from "@/store/shopify-cart-store";
+import type { KokuAilesi } from "@/lib/koku";
 import type { Product } from "@/types/commerce";
 import { useKoyuUstBildir } from "@/lib/use-koyu-ust";
 import { useUiStore } from "@/store/ui-store";
@@ -614,11 +615,20 @@ function FilterPanel({
   onKapat?: () => void;
 }) {
   const t = useT();
-  const toggleArr = (key: "types" | "volumes" | "colors", item: string) => {
+  const toggleArr = (key: "types" | "volumes", item: string) => {
     const list = value[key];
     onChange({
       ...value,
       [key]: list.includes(item) ? list.filter((x) => x !== item) : [...list, item],
+    });
+  };
+
+  const toggleKoku = (aile: KokuAilesi) => {
+    onChange({
+      ...value,
+      scents: value.scents.includes(aile)
+        ? value.scents.filter((x) => x !== aile)
+        : [...value.scents, aile],
     });
   };
 
@@ -707,6 +717,23 @@ function FilterPanel({
                       onChange={() => toggleArr("types", tip.value)}
                       etiket={tip.value}
                       adet={tip.count}
+                    />
+                  </li>
+                ))}
+              </ul>
+            </FiltreBolumu>
+          )}
+
+          {facets.scents.length > 0 && (
+            <FiltreBolumu baslik="Scent">
+              <ul className="max-h-56 space-y-0 overflow-y-auto">
+                {facets.scents.map((k) => (
+                  <li key={k.value}>
+                    <Kutucuk
+                      isaretli={value.scents.includes(k.value)}
+                      onChange={() => toggleKoku(k.value)}
+                      etiket={k.value}
+                      adet={k.count}
                     />
                   </li>
                 ))}

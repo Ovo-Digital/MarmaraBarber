@@ -243,6 +243,7 @@ export const ES: Record<string, string> = {
   "Price": "Precio",
   "Category": "Categoría",
   "Size": "Tamaño",
+  "Scent": "Aroma",
   "Sort": "Ordenar",
   "Featured": "Destacados",
   "Price: low to high": "Precio: de menor a mayor",

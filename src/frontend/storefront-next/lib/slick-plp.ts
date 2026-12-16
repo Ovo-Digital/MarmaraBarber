@@ -1,3 +1,4 @@
+import { buildKokuFacet, kokuAileleri, type KokuAilesi } from "@/lib/koku";
 import type { Product } from "@/types/commerce";
 
 export type SlickPlpSort =
@@ -13,7 +14,8 @@ export type SlickPlpFilters = {
   maxPrice: number | null;
   types: string[];
   volumes: string[];
-  colors: string[];
+  /** Koku ailesi — "Narenciye & Ferah", "Odunsu" … bkz. lib/koku.ts */
+  scents: KokuAilesi[];
   minRating: number | null;
 };
 
@@ -22,7 +24,7 @@ export const EMPTY_PLP_FILTERS: SlickPlpFilters = {
   maxPrice: null,
   types: [],
   volumes: [],
-  colors: [],
+  scents: [],
   minRating: null,
 };
 
@@ -36,88 +38,14 @@ export const SLICK_SORT_OPTIONS: { value: SlickPlpSort; label: string }[] = [
      hiçbir şeyi değiştirmiyordu. */
 ];
 
-const COLOR_KEYWORDS = [
-  "amber",
-  "okyanus",
-  "limon",
-  "kiraz",
-  "yeşil",
-  "yesil",
-  "siyah",
-  "black",
-  "gold",
-  "matte",
-  "caramel",
-  "tutun",
-  "vanilya",
-  "obsessed",
-  "hangover",
-  "noir",
-] as const;
-
-const COLOR_LABEL: Record<string, string> = {
-  amber: "Amber",
-  okyanus: "Okyanus",
-  limon: "Limon",
-  kiraz: "Kiraz",
-  yeşil: "Yeşil",
-  yesil: "Yeşil",
-  siyah: "Siyah",
-  black: "Siyah",
-  gold: "Gold",
-  matte: "Matte",
-  caramel: "Caramel",
-  tutun: "Tütün",
-  vanilya: "Vanilya",
-  obsessed: "Obsessed",
-  hangover: "Hangover",
-  noir: "Noir",
-};
-
-const COLOR_SWATCH: Record<string, string> = {
-  amber: "#c47a2c",
-  okyanus: "#1a5f7a",
-  limon: "#d4c84a",
-  kiraz: "#a3182e",
-  yeşil: "#2d6a3e",
-  yesil: "#2d6a3e",
-  siyah: "#111111",
-  black: "#111111",
-  gold: "#c9a227",
-  matte: "#6b6b6b",
-  caramel: "#a66a2c",
-  tutun: "#5c4033",
-  vanilya: "#e8d5a3",
-  obsessed: "#2a1a3a",
-  hangover: "#3d1f2e",
-  noir: "#0a0a0a",
-};
-
 export function extractVolume(title: string): string | null {
   const m = title.match(/(\d+)\s*ml/i);
   return m ? `${m[1]} ml` : null;
 }
 
-export function extractColorKey(title: string): string | null {
-  const lower = title.toLowerCase();
-  for (const key of COLOR_KEYWORDS) {
-    if (lower.includes(key)) return key === "yesil" ? "yeşil" : key === "black" ? "siyah" : key;
-  }
-  return null;
-}
-
-export function colorLabel(key: string): string {
-  return COLOR_LABEL[key] ?? key;
-}
-
-export function colorSwatch(key: string): string {
-  return COLOR_SWATCH[key] ?? "#888";
-}
-
 export function buildPlpFacets(products: Product[]) {
   const types = new Map<string, number>();
   const volumes = new Map<string, number>();
-  const colors = new Map<string, number>();
   let min = Infinity;
   let max = 0;
 
@@ -129,8 +57,6 @@ export function buildPlpFacets(products: Product[]) {
     if (p.productType) types.set(p.productType, (types.get(p.productType) || 0) + 1);
     const vol = extractVolume(p.title);
     if (vol) volumes.set(vol, (volumes.get(vol) || 0) + 1);
-    const color = extractColorKey(p.title);
-    if (color) colors.set(color, (colors.get(color) || 0) + 1);
   }
 
   const sortCount = (a: [string, number], b: [string, number]) => b[1] - a[1] || a[0].localeCompare(b[0], "tr");
@@ -142,7 +68,7 @@ export function buildPlpFacets(products: Product[]) {
     volumes: [...volumes.entries()]
       .sort((a, b) => parseInt(a[0], 10) - parseInt(b[0], 10))
       .map(([value, count]) => ({ value, count })),
-    colors: [...colors.entries()].sort(sortCount).map(([value, count]) => ({ value, count })),
+    scents: buildKokuFacet(products),
   };
 }
 
@@ -152,7 +78,7 @@ export function countActiveFilters(f: SlickPlpFilters): number {
     (f.maxPrice != null ? 1 : 0) +
     f.types.length +
     f.volumes.length +
-    f.colors.length +
+    f.scents.length +
     (f.minRating != null ? 1 : 0)
   );
 }
@@ -170,9 +96,9 @@ export function filterProducts(products: Product[], f: SlickPlpFilters): Product
       const vol = extractVolume(p.title);
       if (!vol || !f.volumes.includes(vol)) return false;
     }
-    if (f.colors.length) {
-      const color = extractColorKey(p.title);
-      if (!color || !f.colors.includes(color)) return false;
+    if (f.scents.length) {
+      const aileler = kokuAileleri(p);
+      if (!aileler.some((a) => f.scents.includes(a))) return false;
     }
     if (f.minRating != null && (p.rating ?? 0) < f.minRating) return false;
     return true;
@@ -237,11 +163,11 @@ export function activeFilterChips(f: SlickPlpFilters): ActiveChip[] {
       clear: (prev) => ({ ...prev, volumes: prev.volumes.filter((x) => x !== v) }),
     });
   }
-  for (const c of f.colors) {
+  for (const k of f.scents) {
     chips.push({
-      id: `color:${c}`,
-      label: colorLabel(c),
-      clear: (prev) => ({ ...prev, colors: prev.colors.filter((x) => x !== c) }),
+      id: `scent:${k}`,
+      label: k,
+      clear: (prev) => ({ ...prev, scents: prev.scents.filter((x) => x !== k) }),
     });
   }
   if (f.minRating != null) {
