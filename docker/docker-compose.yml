@@ -1,3 +1,6 @@
+# Coolify bu dosyayi kullanmaz. Vitrin: kokteki Dockerfile.
+# Asagidaki yigin eski BFF + SQL + Redis; canli site ona bagli degil.
+
 services:
   sqlserver:
     image: mcr.microsoft.com/mssql/server:2022-latest

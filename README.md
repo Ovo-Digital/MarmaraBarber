@@ -63,8 +63,17 @@ dotnet run --project src/backend/Gateway.Api
 
 ## Deploy
 
-- **Frontend:** Vercel (`vercel.json`)
-- **BFF:** Render (`render.yaml`)
+Vitrin **Coolify** üzerinde kalkar. Tıklanacak alanlar `docs/coolify.md` içinde.
+
+| Alan | Değer |
+|---|---|
+| Build Pack | Dockerfile |
+| Base Directory | `/` |
+| Dockerfile | `/Dockerfile` |
+| Port | `3000` |
+| Health Check | `/api/health` |
+
+`NEXT_PUBLIC_*` ve `SHOPIFY_*` belirteçleri Coolify'da **Build Variable** olarak işaretlenmeli. Değerler repoda yok. İşaretlenmezse imaj derlemesi durur.
 
 ## Org
 

@@ -10,9 +10,12 @@ Shopify yalnizca veri kaynagi; odeme Shopify'in kendi kasasinda tamamlaniyor.
 | Kaynak | `Ovo-Digital/MarmaraBarber`, dal `main` |
 | Build Pack | **Dockerfile** |
 | Base Directory | `/` |
-| Dockerfile Location | `/docker/Dockerfile.frontend` |
+| Dockerfile Location | `/Dockerfile` |
 | Ports Exposes | `3000` |
 | Health Check Path | `/api/health` |
+
+`/Dockerfile`, `docker/Dockerfile.frontend` dosyasina symlink. Coolify eski
+yolu (`/docker/Dockerfile.frontend`) gorurse o da ayni imaji uretir.
 
 **Base Directory `/` olmali**, uygulama klasoru degil: derleme baglami repo
 kokunu gorur, cunku Dockerfile dosyalari `src/frontend/storefront-next/`
@@ -64,9 +67,13 @@ Belirtec yoksa `lib/shopify-server.ts` hata firlatir ve **derleme coker**.
    videolari dahil ~97 MB varlik var; kopyalanmazsa site gorsel ve videosuz
    kalkar.
 
-`data/address/` ise standalone ciktisina Next'in dosya izleyicisi tarafindan
-kendiliginden dahil ediliyor (dogrulandi: `.next/standalone/data/address/`
-icinde 81 ilce dosyasi var), bu yuzden ayrica kopyalanmiyor.
+`data/address/` calisma aninda `process.cwd()/data/address` yolundan okunuyor.
+Next bu dinamik yolu her zaman standalone ciktisina koymaz. Dockerfile dosyayi
+ayrica kopyalar; `next.config.ts` icindeki `outputFileTracingIncludes` de ayni
+klasoru ize ekler. Kopyalanmazsa il/ilce API'si kapta 500 verir.
+
+Dort Shopify degiskeni bos gelirse derleme bilerek kirilir. Yesil bir imaj
+ama bos vitrin olmasin diye.
 
 ## Vercel ile iliskisi
 `main` dali hem Vercel'e hem Coolify'a baglanirsa her ikisi de ayni anda

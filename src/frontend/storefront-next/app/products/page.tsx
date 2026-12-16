@@ -15,9 +15,15 @@ export default async function ProductsPage({ searchParams }: Props) {
 
   // type parametresi varsa Shopify'a "sadece bu kategoriyi ver" diye sor,
   // yoksa katalogun tamamını çek.
-  const products = type
-    ? await storefrontGetProductsByQuery(`product_type:"${type.replace(/"/g, "")}"`, 250, "TITLE", false)
-    : await storefrontGetProducts(250);
+  // Shopify kesilirse derleme ve sayfa dusmesin; katalog bos kalir, ISR sonra dener.
+  let products: Awaited<ReturnType<typeof storefrontGetProducts>> = [];
+  try {
+    products = type
+      ? await storefrontGetProductsByQuery(`product_type:"${type.replace(/"/g, "")}"`, 250, "TITLE", false)
+      : await storefrontGetProducts(250);
+  } catch {
+    products = [];
+  }
 
   const heroImage = products.find((p) => p.imageUrl)?.imageUrl;
 
