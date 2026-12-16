@@ -1,28 +1,76 @@
-FROM node:20-alpine AS deps
+# Marmara Barber B2C — headless Shopify vitrini (Next.js 15, output: standalone)
+#
+# Derleme baglami REPO KOKU'dur, uygulama klasoru degil.
+# Coolify ayarlari:
+#   Build Pack       : Dockerfile
+#   Base Directory    : /
+#   Dockerfile Location: /docker/Dockerfile.frontend
+#   Port              : 3000
+#   Health Check Path : /api/health
+#
+# NEXT_PUBLIC_* degiskenleri derleme sirasinda koda GOMULUR, bu yuzden
+# Coolify'da "Build Variable" olarak da isaretlenmeleri gerekir.
+# Ayrica /, /collections, /berber/panel ve /finder derleme aninda Shopify'dan
+# veri cekip onceden uretiliyor (5 dk ISR) — sunucu tarafi belirteci de
+# derlemede hazir olmali, yoksa derleme hata verir.
+
+# ---------- 1) bagimliliklar ----------
+FROM node:24-alpine AS deps
 WORKDIR /app
-COPY src/frontend/storefront-next/package*.json ./
+COPY src/frontend/storefront-next/package.json src/frontend/storefront-next/package-lock.json ./
 RUN npm ci
 
-FROM node:20-alpine AS builder
+# ---------- 2) derleme ----------
+FROM node:24-alpine AS builder
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY src/frontend/storefront-next/ ./
-ARG NEXT_PUBLIC_BFF_URL=http://localhost:8080
+
+# Tarayiciya gomulenler
 ARG NEXT_PUBLIC_SHOPIFY_STORE_URL
 ARG NEXT_PUBLIC_SHOPIFY_STOREFRONT_TOKEN
-ARG NEXT_PUBLIC_SHOPIFY_API_VERSION=2025-01
-ENV NEXT_PUBLIC_BFF_URL=$NEXT_PUBLIC_BFF_URL
-ENV NEXT_PUBLIC_SHOPIFY_STORE_URL=$NEXT_PUBLIC_SHOPIFY_STORE_URL
-ENV NEXT_PUBLIC_SHOPIFY_STOREFRONT_TOKEN=$NEXT_PUBLIC_SHOPIFY_STOREFRONT_TOKEN
-ENV NEXT_PUBLIC_SHOPIFY_API_VERSION=$NEXT_PUBLIC_SHOPIFY_API_VERSION
-RUN npm run build
+ARG NEXT_PUBLIC_SHOPIFY_API_VERSION=2026-07
+ARG NEXT_PUBLIC_DATA_SOURCE=direct
+# Sunucu tarafi (ozel belirtec; cok asamali derleme sayesinde son imaja gecmez)
+ARG SHOPIFY_STORE_URL
+ARG SHOPIFY_STOREFRONT_TOKEN
+ARG SHOPIFY_API_VERSION=2026-07
 
-FROM node:20-alpine AS runner
+ENV NEXT_PUBLIC_SHOPIFY_STORE_URL=$NEXT_PUBLIC_SHOPIFY_STORE_URL \
+    NEXT_PUBLIC_SHOPIFY_STOREFRONT_TOKEN=$NEXT_PUBLIC_SHOPIFY_STOREFRONT_TOKEN \
+    NEXT_PUBLIC_SHOPIFY_API_VERSION=$NEXT_PUBLIC_SHOPIFY_API_VERSION \
+    NEXT_PUBLIC_DATA_SOURCE=$NEXT_PUBLIC_DATA_SOURCE \
+    SHOPIFY_STORE_URL=$SHOPIFY_STORE_URL \
+    SHOPIFY_STOREFRONT_TOKEN=$SHOPIFY_STOREFRONT_TOKEN \
+    SHOPIFY_API_VERSION=$SHOPIFY_API_VERSION \
+    NEXT_TELEMETRY_DISABLED=1 \
+    NODE_ENV=production
+
+# `npm run build` DEGIL: package.json'daki prebuild adimi repo kokundeki
+# 70 MB'lik OvoV4.Town.json'u istiyor. Urettigi data/address/ klasoru zaten
+# depoda hazir (82 dosya), yeniden uretmeye gerek yok.
+RUN node_modules/.bin/next build
+
+# ---------- 3) calisma ----------
+FROM node:24-alpine AS runner
 WORKDIR /app
-ENV NODE_ENV=production
-COPY --from=builder /app/public ./public
-COPY --from=builder /app/.next/standalone ./
-COPY --from=builder /app/.next/static ./.next/static
+ENV NODE_ENV=production \
+    NEXT_TELEMETRY_DISABLED=1 \
+    PORT=3000 \
+    HOSTNAME=0.0.0.0
+
+RUN addgroup -g 1001 -S nodejs && adduser -S nextjs -u 1001
+
+# public standalone ciktisina DAHIL DEGILDIR, ayrica kopyalanmali (~97 MB:
+# hero videolari ve urun gorselleri).
+COPY --from=builder --chown=nextjs:nodejs /app/public ./public
+COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
+COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
+
+USER nextjs
 EXPOSE 3000
-ENV PORT=3000
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
+  CMD wget -qO- http://127.0.0.1:3000/api/health || exit 1
+
 CMD ["node", "server.js"]

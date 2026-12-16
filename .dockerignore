@@ -1,0 +1,43 @@
+# Derleme baglamini kucultur ve yerel gizli dosyalarin imaja girmesini onler.
+# DIKKAT: src/frontend/storefront-next/data/ ve public/ HARIC TUTULMAZ —
+# data/address calisma aninda dosyadan okunuyor, public'te hero videolari var.
+
+# --- Gizli dosyalar: imaja ASLA girmemeli ---
+# (Dockerfile butun uygulama klasorunu kopyaliyor; bu satirlar olmazsa
+#  yerel .env.local gercek belirteclerle birlikte imaja gomulur.)
+**/.env
+**/.env.local
+**/.env.*.local
+**/.env.local.yedek-demo
+*.pfx
+
+# --- Bagimliliklar ve derleme ciktilari ---
+**/node_modules
+**/.next
+**/out
+**/.turbo
+**/*.tsbuildinfo
+**/.vercel
+
+# --- Kullanilmayan mimari (CLAUDE.md: headless, BFF yok) ---
+src/backend
+docker/data
+mssql-data
+redis-data
+
+# --- prebuild kaynaklari: Dockerfile prebuild'i atliyor ---
+# data/address zaten depoda hazir. Prebuild'i geri acarsan bu iki satiri sil.
+OvoV4.Town.json
+OvoV4.Country.json
+
+# --- Depo gurultusu ---
+.git
+.github
+docs
+**/.taste-skill
+**/*.yedek
+**/*.yedek-*
+**/*.yedek[0-9]
+**/.DS_Store
+**/npm-debug.log*
+**/*.log
