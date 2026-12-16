@@ -524,7 +524,7 @@ export const TR: Record<string, string> = {
   "Delivery": "Teslimat",
   "Carriers, delivery areas, lead times and shipping rates are set per market and are shown at checkout before you pay.": "Kargo firmaları, teslimat bölgeleri, süreler ve kargo ücretleri pazara göre belirlenir ve ödeme öncesinde kasada gösterilir.",
   "If you need a delivery estimate before ordering, contact us and we will confirm it for your address.": "Sipariş öncesi teslimat tahmini isterseniz bize ulaşın, adresiniz için teyit edelim.",
-  "Manufacturer": "Üretici",
+  "Manufacturer": "Üretici Firma",
   "Return window": "İade süresi",
   "Unused products can be returned within the return window that applies to your market. The exact period is confirmed at checkout and in your order confirmation.": "Kullanılmamış ürünler, bulunduğunuz pazarda geçerli iade süresi içinde iade edilebilir. Kesin süre kasada ve sipariş onayınızda belirtilir.",
   "Conditions": "Koşullar",

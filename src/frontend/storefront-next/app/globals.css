@@ -172,9 +172,10 @@ a {
 /* Header menü — WhatFont Slick: Owners Narrow Black 20px / 34px / 0 tracking */
 .sg-header-link {
   font-family: var(--font-owners-black);
-  font-size: 20px;
+  /* Revize #43: üst menü yazıları küçültüldü (20px çok iriydi). */
+  font-size: 16px;
   font-weight: 900;
-  line-height: 34px;
+  line-height: 30px;
   letter-spacing: 0;
   text-transform: uppercase;
   color: #ffffff;

@@ -485,7 +485,7 @@ export const ES: Record<string, string> = {
   "Delivery": "Entrega",
   "Carriers, delivery areas, lead times and shipping rates are set per market and are shown at checkout before you pay.": "Los transportistas, zonas, plazos y costos de envío dependen de cada mercado y se muestran en el checkout antes de pagar.",
   "If you need a delivery estimate before ordering, contact us and we will confirm it for your address.": "Si necesitas un plazo estimado antes de comprar, contáctanos y lo confirmaremos para tu dirección.",
-  "Manufacturer": "Fabricante",
+  "Manufacturer": "Empresa fabricante",
   "Return window": "Plazo de devolución",
   "Unused products can be returned within the return window that applies to your market. The exact period is confirmed at checkout and in your order confirmation.": "Los productos sin usar pueden devolverse dentro del plazo aplicable a tu mercado. El plazo exacto se confirma en el checkout y en la confirmación del pedido.",
   "Conditions": "Condiciones",

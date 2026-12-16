@@ -96,6 +96,66 @@ export function notalariBul(product: Product): NotaPiramidi | null {
   return null;
 }
 
+
+/**
+ * İKİNCİ KAYNAK — ürün açıklaması.
+ *
+ * Parfümlerin B2B'de nota kaydı yok (20 üründen 18'i boş) ama Shopify
+ * açıklamasında "KOKU HİKAYESİ" paragrafı gerçek notaları sayıyor:
+ * "ud notaları", "gül notası", "pembe biber", "kehribar", "misk".
+ * Buradaki kelimeler nota ADI; "taze", "ferah" gibi pazarlama sıfatları
+ * bilerek yok — olsaydı her ürün her aileye düşerdi.
+ */
+const METIN_KURAL: readonly (readonly [KokuAilesi, readonly string[]])[] = [
+  ["Tatlı", ["vanilya", "vanilla", "karamel", "çikolata", "kakao", "kahve", "şeker",
+    "amaretto", "krema", "kremsi", "praline", "şeftali", "frambuaz", "kuş üzümü",
+    "tatlılık", "meyveli", "çilek", "reçel"]],
+  ["Amber & Misk", ["amber", "kehribar", "ambergris", "labdanum", "tonka", "balsamik",
+    "misk", "musk", "kaşmir", "süet", "deri notası", "oryantal"]],
+  ["Baharatlı", ["baharat", "biber", "kakule", "tarçın", "zencefil", "karanfil",
+    "safran", "hindistan cevizi", "kişniş", "anason", "ardıç", "defne",
+    "biberiye", "adaçayı"]],
+  ["Odunsu", ["odunsu", "ahşap", "sedir", "sandal", "vetiver", "paçuli", "patchouli",
+    "meşe", "maun", "ud ", "oud", "akgürgen", "yosun", "çam", "servi"]],
+  ["Çiçeksi", ["yasemin", "gül ", "gül,", "gülün", "gülü", "lavanta", "müge", "muguet",
+    "çiçek", "menekşe", "sardunya", "mimoza", "lotus", "zambak", "süsen",
+    "neroli", "ylang"]],
+  ["Narenciye & Ferah", ["narenciye", "limon", "bergamot", "portakal", "greyfurt",
+    "mandalina", "misket limonu", "deniz", "okyanus", "su notası", "nane",
+    "okaliptüs", "aldehit", "galbanum", "aromatik", "fujer"]],
+];
+
+/** Açıklamanın koku anlatan kısmı; yoksa tamamı. */
+function kokuMetni(aciklama: string): string {
+  const m = aciklama.match(/KOKU H[İI]KAYES[İI]([\s\S]*)/i);
+  return (m ? m[1] : aciklama).toLocaleLowerCase("tr");
+}
+
+/**
+ * Açıklamadan aile çıkarımı. En az 2 nota eşleşmesi aranıyor: tek kelimeyle
+ * karar verilince aksesuar açıklamaları bile koku ailesine düşüyordu.
+ */
+function metindenAileler(aciklama: string): KokuAilesi[] {
+  if (!aciklama) return [];
+  const metin = kokuMetni(aciklama);
+  const puan = new Map<KokuAilesi, number>();
+  let toplam = 0;
+  for (const [aile, kelimeler] of METIN_KURAL) {
+    const n = kelimeler.filter((k) => metin.includes(k)).length;
+    if (n) {
+      puan.set(aile, n);
+      toplam += n;
+    }
+  }
+  if (toplam < 2) return [];
+  const sirali = [...puan.entries()].sort((a, b) => b[1] - a[1]);
+  const enYuksek = sirali[0][1];
+  return sirali
+    .filter(([, v]) => v >= enYuksek * 0.6)
+    .slice(0, 2)
+    .map(([a]) => a);
+}
+
 /**
  * Ürünün koku ailesi/aileleri. En yüksek puanlı aile, bir de puanı onun
  * %60'ına ulaşan ikinci aile — gerçek parfümeride de bir koku iki aileye girer
@@ -103,7 +163,9 @@ export function notalariBul(product: Product): NotaPiramidi | null {
  */
 export function kokuAileleri(product: Product): KokuAilesi[] {
   const notalar = notalariBul(product);
-  if (!notalar) return [];
+  // B2B'de nota kaydı yoksa ürün açıklamasına düş — parfümlerin tamamı
+  // ve kolonyaların bir kısmı ancak böyle sınıflanıyor.
+  if (!notalar) return metindenAileler(product.description ?? "");
 
   const puan = new Map<KokuAilesi, number>();
   notalar.forEach((katman, i) => {
