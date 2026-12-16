@@ -32,10 +32,10 @@ const BAGLANTI_STILI: React.CSSProperties = {
 };
 
 const SOCIAL = [
-  { label: "Instagram", href: "https://www.instagram.com/marmarabarber/", icon: InstagramIcon },
+  { label: "Instagram", href: "https://www.instagram.com/marmarabarber.tr/", icon: InstagramIcon },
   { label: "Facebook", href: "https://www.facebook.com/", icon: FacebookIcon },
-  { label: "YouTube", href: "https://www.youtube.com/", icon: YouTubeIcon },
-  { label: "TikTok", href: "https://www.tiktok.com/", icon: TikTokIcon },
+  { label: "YouTube", href: "https://www.youtube.com/channel/UCHStdxN4jfOXn3c-vMtf9-g", icon: YouTubeIcon },
+  { label: "TikTok", href: "https://www.tiktok.com/@marmarabarber", icon: TikTokIcon },
 ];
 
 /**
