@@ -29,11 +29,11 @@ yoksa derleme gecer ama site Shopify'a baglanamaz.
 
 | Degisken | Build Variable? | Not |
 |---|---|---|
-| `SHOPIFY_STORE_URL` | evet | `e9191d-4.myshopify.com` |
-| `SHOPIFY_STOREFRONT_TOKEN` | evet | **ozel** belirtec, `shpat_` ile baslar |
+| `SHOPIFY_STORE_URL` | evet | `ovowebtest.myshopify.com` |
+| `SHOPIFY_STOREFRONT_TOKEN` | evet | Storefront token. `shpat_` Admin token'dir, bu alana yazilmaz |
 | `SHOPIFY_API_VERSION` | evet | `2026-07` |
 | `NEXT_PUBLIC_SHOPIFY_STORE_URL` | evet | magaza adresi |
-| `NEXT_PUBLIC_SHOPIFY_STOREFRONT_TOKEN` | evet | **genel** belirtec |
+| `NEXT_PUBLIC_SHOPIFY_STOREFRONT_TOKEN` | evet | ayni genel Storefront token |
 | `NEXT_PUBLIC_SHOPIFY_API_VERSION` | evet | `2026-07` |
 | `NEXT_PUBLIC_DATA_SOURCE` | evet | `direct` |
 

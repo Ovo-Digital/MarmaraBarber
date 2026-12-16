@@ -12,10 +12,17 @@ const apiVersion =
  *   özel  (private) → Shopify-Storefront-Private-Token
  * Yanlış başlıkla gönderilen belirteç 401 döner.
  */
+/** 32 hex = genel Storefront token. Daha uzun değer özel tokendır. */
+function publicStorefrontToken(token: string): boolean {
+  return /^[a-f0-9]{32}$/i.test(token);
+}
+
 export function storefrontAuthHeaders(): Record<string, string> {
-  return privateToken
-    ? { "Shopify-Storefront-Private-Token": privateToken }
-    : { "X-Shopify-Storefront-Access-Token": publicToken };
+  if (privateToken && !publicStorefrontToken(privateToken)) {
+    return { "Shopify-Storefront-Private-Token": privateToken };
+  }
+  const token = publicToken || privateToken;
+  return { "X-Shopify-Storefront-Access-Token": token };
 }
 
 export function createShopifyClient() {
