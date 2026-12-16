@@ -20,6 +20,8 @@ import { SITE_NAME } from "@/lib/slick-theme";
 import { kullanimAdimlari, ozellikMaddeleri } from "@/lib/urun-metni";
 import { NasilKullanilir, NeIseYarar, UrunSSS } from "@/components/slick/product-slick-sections";
 import { UrunBloklari } from "@/components/slick/product-bloklar";
+import { WaxOlcekBlok } from "@/components/slick/wax-olcek";
+import { waxKaydi } from "@/lib/wax";
 import { NedenMarmara } from "@/components/slick/neden-marmara";
 import { StokBildirim } from "@/components/slick/stok-bildirim";
 import { KullanimVideolari } from "@/components/slick/kullanim-videolari";
@@ -772,6 +774,10 @@ export function SlickProductDetail({
               secili={seciliPlan}
               onSec={setSeciliPlan}
             />
+
+            {/* Wax tutuş & parlaklık — markanın ambalajındaki 0-10 ölçeği.
+                Verisi olmayan üründe blok hiç basılmıyor. */}
+            {waxKaydi(product) ? <WaxOlcekBlok kayit={waxKaydi(product)!} /> : null}
 
             {/* Adet */}
             <div className="mt-8">

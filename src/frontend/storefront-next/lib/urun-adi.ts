@@ -4,6 +4,8 @@
  *   "Hangover Edp Erkek Parfüm 100 ML"  →  ad: "Hangover"   detay: "Edp Erkek Parfüm 100 ML"
  *   "No.1 EDC Kolonya Cam Şişe 250 ML"  →  ad: "No.1"       detay: "EDC Kolonya Cam Şişe 250 ML"
  *   "Space Wax 100 ML"                  →  ad: "Space Wax"  detay: "100 ML"
+ *   "Barber Wax 150 ml Mat"             →  ad: "Mat Wax"    detay: "150 ml"
+ *   "Barber Kolonya 250 ml No.1 Sprey"  →  ad: "Kolonya No.1" detay: "250 ml Sprey"
  *   "Bej Önlük"                         →  ad: "Bej Önlük"  detay: ""
  *
  * Nasıl: baştan başlanır, ilk "tanımlayıcı" kelimede durulur. Tanımlayıcı
@@ -51,6 +53,10 @@ export function urunAdiParcala(
   const tipKelimeleri = new Set((urunTipi ?? "").split(/[\s>]+/).map(sadelestir).filter(Boolean));
   const markaKelimeleri = (markaAdi ?? "").split(/\s+/).map(sadelestir).filter(Boolean);
   const tanim = new Set(TANIM_KELIMELERI.map(sadelestir));
+  const tanimlayiciMi = (k: string) => {
+    const t = sadelestir(k);
+    return tipKelimeleri.has(t) || tanim.has(t);
+  };
 
   // 1) Baştaki marka adını at
   let bas = 0;
@@ -59,11 +65,12 @@ export function urunAdiParcala(
 
   // 2) Hacmi bul: "100 ML" ya da "100ML"
   let hacimBas = kelimeler.length;
+  let hacimSon = kelimeler.length;
   for (let i = bas; i < kelimeler.length; i++) {
     const k = kelimeler[i];
-    if (HACIM_BITISIK.test(k) || ((SAYI.test(k) || COKLU.test(k)) && i + 1 < kelimeler.length && BIRIM.test(kelimeler[i + 1]))) {
-      hacimBas = i;
-      break;
+    if (HACIM_BITISIK.test(k)) { hacimBas = i; hacimSon = i + 1; break; }
+    if ((SAYI.test(k) || COKLU.test(k)) && i + 1 < kelimeler.length && BIRIM.test(kelimeler[i + 1])) {
+      hacimBas = i; hacimSon = i + 2; break;
     }
   }
 
@@ -73,15 +80,39 @@ export function urunAdiParcala(
     return { ad: kelimeler.slice(bas).join(" "), detay: "" };
   }
 
-  // 3) Hacimden önceki kısmın SONUNDAN tanım kelimelerini soy
+  // 3) Hacmin ÖNÜ: ürün tipi çekirdeği ("Wax", "Aqua Wax", "Kolonya").
+  //    Sonundaki tanım kelimeleri soyulur; hepsi tanımsa çekirdek boş kalır
+  //    (parfümlerde "Erkek Parfüm EDP" tamamen tanımdır).
+  //    Burada SADECE tanım kelimeleri soyulur, ürün tipi kelimeleri değil:
+  //    "Kolonya" hem ürün tipi hem de adın kendisi; tip diye soyulunca
+  //    başlıkta yalnız "Limon" kalıyordu.
   let son = hacimBas;
-  const tanimlayiciMi = (k: string) => {
-    const s = sadelestir(k);
-    return tipKelimeleri.has(s) || tanim.has(s);
-  };
-  while (son > bas + 1 && tanimlayiciMi(kelimeler[son - 1])) son--;
+  while (son > bas && tanim.has(sadelestir(kelimeler[son - 1]))) son--;
+  const cekirdek = kelimeler.slice(bas, son).join(" ");
 
-  const ad = kelimeler.slice(bas, son).join(" ");
-  const detay = kelimeler.slice(son).join(" ");
-  return ad ? { ad, detay } : { ad: baslik, detay: "" };
+  // 4) Hacmin ARKASI: ürünü ayırt eden kelime ("Mat", "Royal", "No.21").
+  //    Bu katalogda ayırt edici kelime hacimden SONRA geliyor; eski sürüm
+  //    sadece önüne baktığı için 190 üründen 95'inde başlık "Kolonya" ya da
+  //    "Wax" gibi hiçbir şey anlatmayan bir kelime oluyordu.
+  const arka = kelimeler.slice(hacimSon);
+  const varyant = arka.filter((k) => !tanimlayiciMi(k)).join(" ");
+  const arkaTanim = arka.filter((k) => tanimlayiciMi(k));
+
+  // 5) Sırayı dil belirliyor: "Mat Wax", "Royal Aqua Wax" ama "Kolonya No.21".
+  //    Varyant bir kod ya da sayıysa çekirdeğin arkasında kalır, kelimeyse öne geçer.
+  const KOD = /^(no\.?\s*)?\d/i;
+  let ad: string;
+  if (!varyant) ad = cekirdek;
+  else if (!cekirdek) ad = varyant;
+  else if (KOD.test(varyant)) ad = `${cekirdek} ${varyant}`;
+  else ad = `${varyant} ${cekirdek}`;
+
+  // 6) Detay: hacim + geri kalan tanım kelimeleri ("250 ml Cam Şişe")
+  const detay = [
+    ...kelimeler.slice(son, hacimSon),
+    ...arkaTanim,
+  ].join(" ");
+
+  if (!ad.trim()) return { ad: baslik, detay: "" };
+  return { ad, detay };
 }
