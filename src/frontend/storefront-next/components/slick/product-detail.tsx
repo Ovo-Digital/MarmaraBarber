@@ -120,9 +120,12 @@ function Yildizlar({ puan }: { puan: number }) {
 /**
  * Sepet butonunun altındaki güven satırı.
  *
- * Üç madde de markanın kendi doğrulanmış bilgisi: 1970'ten beri üretim,
- * kendi tesislerinde üretim, GMP standardı. Referans sitedeki "30 gün
- * garanti" gibi bizde karşılığı olmayan bir vaat YAZILMADI.
+ * Her madde markanın kendi doğrulanmış bilgisi: 1970'ten beri üretim ve
+ * GMP standardı. Referans sitedeki "30 gün garanti" gibi bizde karşılığı
+ * olmayan bir vaat YAZILMADI.
+ *
+ * "Kendi üretimimiz" maddesi kaldırıldı: zaten sayfanın başka yerlerinde
+ * anlatılıyordu ve bu satırda yerini doldurmuyordu.
  */
 function GuvenSatiri({ etiketler }: { etiketler?: string[] }) {
   const t = useT();
@@ -132,16 +135,23 @@ function GuvenSatiri({ etiketler }: { etiketler?: string[] }) {
      rozet de yok — doğrulanmamış bir vaat ekranda durmaz. */
   const vegan = (etiketler ?? []).some((e) => /vegan|cruelty/i.test(e));
 
+  /* Vegan rozeti artık GMP'nin yerine GEÇMİYOR, yanına ekleniyor: "Kendi
+     üretimimiz" kalkınca yer açıldı, ikisi de doğrulanmış bilgi. */
   const maddeler = [
     { id: "since", yazi: "Since 1970", ikon: <path d="M12 2 4 6v6c0 5 3.4 8.5 8 10 4.6-1.5 8-5 8-10V6l-8-4Z" /> },
-    { id: "made", yazi: "Own production", ikon: <><path d="M3 21h18" /><path d="M5 21V8l7-5 7 5v13" /><path d="M9 21v-6h6v6" /></> },
-    vegan
-      ? { id: "vegan", yazi: "Vegan & cruelty free", ikon: <path d="M20 4c0 9-5 13-11 13H5c0-8 5-11 11-11-3 2-6 4-8 9" /> }
-      : { id: "gmp", yazi: "GMP standards", ikon: <><circle cx="12" cy="12" r="9" /><path d="m8.5 12.5 2.5 2.5 4.5-5" /></> },
+    ...(vegan
+      ? [{ id: "vegan", yazi: "Vegan & cruelty free", ikon: <path d="M20 4c0 9-5 13-11 13H5c0-8 5-11 11-11-3 2-6 4-8 9" /> }]
+      : []),
+    { id: "gmp", yazi: "GMP standards", ikon: <><circle cx="12" cy="12" r="9" /><path d="m8.5 12.5 2.5 2.5 4.5-5" /></> },
   ];
 
+  /* Sütun sayısı madde sayısından geliyor: vegan etiketi olmayan üründe 2,
+     olanda 3. Sabit 3 sütun kalsaydı boş bir sütun açıkta kalırdı. */
   return (
-    <ul className="mt-7 m-0 grid list-none grid-cols-3 gap-3 p-0">
+    <ul
+      className="mt-7 m-0 grid list-none gap-3 p-0"
+      style={{ gridTemplateColumns: `repeat(${maddeler.length}, minmax(0, 1fr))` }}
+    >
       {maddeler.map((m) => (
         <li key={m.id} className="flex flex-col items-center gap-3 text-center">
           {/* Slick'te ikon daire içinde — çizgi 1.6px, daire 52px */}

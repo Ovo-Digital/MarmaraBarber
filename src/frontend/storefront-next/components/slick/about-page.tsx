@@ -137,12 +137,14 @@ export function AboutPage() {
 
         {/* Rakamlar */}
         <div className="border-t" style={{ borderColor: "rgba(255,255,255,0.12)" }}>
-          <dl className="sg-container grid grid-cols-2 gap-y-8 py-10 sm:grid-cols-4">
+          {/* Dördüncü madde ("Kendi / ÜRETİM") kaldırıldı: diğer üçü sayı ya da
+              tanınan bir standart adı, "Kendi" ise 68px'lik bir rakam yerinde
+              duran yarım cümleydi — rakam sırasına ait değildi. */}
+          <dl className="sg-container grid grid-cols-2 gap-y-8 py-10 sm:grid-cols-3">
             {[
               { deger: <Sayac hedef={IHRACAT.ulke} />, etiket: t("Countries") },
               { deger: <Sayac hedef={IHRACAT.kita} />, etiket: t("Continents") },
               { deger: "GMP", etiket: t("Manufacturing standard") },
-              { deger: t("Own"), etiket: t("Production") },
             ].map((s, i) => (
               <div key={i} className="pr-4">
                 <dd className="text-white" style={{ fontFamily: "var(--font-owners-black)", fontWeight: 900, fontSize: "clamp(38px, 5vw, 68px)", lineHeight: 1 }}>
