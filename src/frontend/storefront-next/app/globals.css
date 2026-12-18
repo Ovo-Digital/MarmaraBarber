@@ -521,14 +521,36 @@ a {
 }
 
 /* Bulucu seçenek butonu */
-.lx-finder-opt {
-  transition: background-color 260ms var(--lx-ease), color 260ms var(--lx-ease),
-    border-color 260ms var(--lx-ease);
+/* Bulucu şık karosu (18.12.2026 tasarım revizesi).
+   Eski kural üzerine gelince kutuyu mürekkeple dolduruyordu; yeni tasarım
+   zaten siyah zeminde ve dolguyu kırmızı bir katman yapıyor, bu yüzden
+   buradaki renk kuralları kaldırıldı. Odak halkası korunuyor. */
+.lx-finder-opt:focus-visible {
+  outline: 2px solid var(--sg-red, #e10600);
+  outline-offset: 3px;
 }
-.lx-finder-opt:hover {
-  background: var(--lx-ink);
-  border-color: var(--lx-ink);
-  color: #fff;
+
+/* Karoların sırayla belirmesi */
+@keyframes lxFinderGir {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Hareketi azaltılmış kullanıcıda içerik yerinde dursun, sadece yolculuk
+   kalksın — karolar görünmez kalmamalı. */
+@media (prefers-reduced-motion: reduce) {
+  .lx-finder-opt {
+    animation: none !important;
+  }
+  .lx-finder :where(img, span, div) {
+    transition-duration: 1ms !important;
+  }
 }
 
 /* Karusel okları — sepet butonu ve bulucu seçenekleriyle aynı dil:

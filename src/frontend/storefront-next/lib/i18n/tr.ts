@@ -7,6 +7,14 @@
  * onlar Shopify'dan geliyor (Translate & Adapt ile çevrilir).
  */
 export const TR: Record<string, string> = {
+  "Four questions. One product.": "Dört soru. Tek ürün.",
+  "Your formula is ready.": "Formülün hazır.",
+  "One product came out of your answers. Sign in to see which one.": "Cevaplarından tek bir ürün çıktı. Hangisi olduğunu görmek için giriş yap.",
+  "Sign in to see the product": "Ürünü görmek için giriş yap",
+  "Create an account": "Hesap oluştur",
+  "Your match, locked": "Sana uyan ürün, kilitli",
+  "Also fits": "Bunlar da uyuyor",
+  "View product": "Ürüne git",
   // ── Genel ─────────────────────────────────────────────────────────────
   "Language": "Dil",
   "Home": "Ana sayfa",
