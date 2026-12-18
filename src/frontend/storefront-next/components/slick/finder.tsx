@@ -10,7 +10,12 @@ import { urunAdiParcala } from "@/lib/urun-adi";
 import { useAuthStore } from "@/store/auth-store";
 import { useShopifyCartStore } from "@/store/shopify-cart-store";
 import { useUiStore } from "@/store/ui-store";
-import { FINDER_ALANLAR, type FinderAlan, type FinderSecenek } from "@/lib/slick-theme";
+import {
+  FINDER_ALANLAR,
+  type FinderAlan,
+  type FinderIkon,
+  type FinderSecenek,
+} from "@/lib/slick-theme";
 
 /**
  * Dört adımlı ürün bulucu: alan → tip → bütçe → eşleşme.
@@ -32,6 +37,9 @@ export function Finder({ products }: { products: Product[] }) {
   const [alan, setAlan] = useState<FinderAlan | null>(null);
   const [tip, setTip] = useState<FinderSecenek | null>(null);
   const [budget, setBudget] = useState<[number, number] | null>(null);
+  /* Fare hangi şıkkın üstündeyse onun fotoğrafının yolu. Arka plandaki
+     fotoğrafı bu belirliyor; şık listesi değişince sıfırlanıyor. */
+  const [vurgu, setVurgu] = useState<string | null>(null);
 
   const currency = products[0]?.currencyCode ?? "TRY";
 
@@ -102,6 +110,12 @@ export function Finder({ products }: { products: Product[] }) {
     setBudget(null);
   }
 
+  /* Adım değişince vurgu düşüyor: yeni şıklar gelirken bir önceki şıkkın
+     fotoğrafı arkada asılı kalmasın. */
+  useEffect(() => {
+    setVurgu(null);
+  }, [step]);
+
   /* İlerleme çubuğu. Bütçe adımı atlanacaksa toplam üç adım; gösterge
      ekranda kısalıp uzamasın diye oran baştan doğru hesaplanıyor. */
   const toplamAdim = butceSorulacak ? 4 : 3;
@@ -126,14 +140,38 @@ export function Finder({ products }: { products: Product[] }) {
   return (
     <div
       className="lx-finder relative w-full overflow-hidden"
-      style={{ background: "#0b0a09", color: "#ffffff", minHeight: "calc(100vh - 96px)" }}
+      /* Siyah zemin header'ın ARKASINA kadar uzanıyor: header yüksekliği
+         kadar yukarı çıkıp aynı kadar iç boşlukla geri itiyor. Header
+         saydam olduğu için üst şerit de siyah görünüyor — eskiden orası
+         body'nin beyazıydı ve sayfanın tepesinde beyaz bir bant kalıyordu. */
+      style={{
+        background: "#0b0a09",
+        color: "#ffffff",
+        minHeight: "100vh",
+        marginTop: "calc(-1 * var(--sg-header-h))",
+        paddingTop: "var(--sg-header-h)",
+      }}
     >
-      <FonIzgara gorseller={fonGorselleri} />
+      {/* Ürün fotoğraflarından örülü fon. Bir şıkkın üstüne gelindiğinde
+          sönüyor ki o şıkkın fotoğrafı tek başına kalsın. */}
+      <FonIzgara gorseller={fonGorselleri} kisik={Boolean(vurgu)} />
 
-      {/* Üstte ilerleme: rakam yok, dolan bir kırmızı çizgi */}
+      {/* Şıkkın fotoğrafı — kartın içinde DEĞİL, sayfanın arkasında.
+          Kartın içine konsaydı karodaki kırmızı dolgunun altında kalırdı;
+          böyle hem kırmızı efekt duruyor hem fotoğraf tam boy görünüyor. */}
+      <ArkaGorsel yol={vurgu} />
+
+      {/* Üstte ilerleme: rakam yok, dolan bir kırmızı çizgi.
+          Header'ın altından başlıyor, arkasından değil. */}
       <div
         aria-hidden="true"
-        style={{ position: "absolute", insetInline: 0, top: 0, height: 2, background: "rgba(255,255,255,0.08)" }}
+        style={{
+          position: "absolute",
+          insetInline: 0,
+          top: "var(--sg-header-h)",
+          height: 2,
+          background: "rgba(255,255,255,0.08)",
+        }}
       >
         <div
           style={{
@@ -149,7 +187,11 @@ export function Finder({ products }: { products: Product[] }) {
           kalıyordu ve sayfa bitmemiş gibi duruyordu. */}
       <div
         className="sg-container relative flex flex-col justify-center"
-        style={{ paddingTop: 64, paddingBottom: 80, minHeight: "calc(100vh - 96px)" }}
+        style={{
+          paddingTop: 64,
+          paddingBottom: 80,
+          minHeight: "calc(100vh - var(--sg-header-h))",
+        }}
       >
         {/* Nerede olduğumuz: verilen cevaplar */}
         <div style={{ minHeight: 26, marginBottom: 28 }}>
@@ -182,9 +224,16 @@ export function Finder({ products }: { products: Product[] }) {
         </div>
 
         {step === 1 && (
-          <Soru baslik={t("Hair or beard?")}>
+          <Soru baslik={t("Where do we start?")}>
             {FINDER_ALANLAR.map((a, i) => (
-              <Karo key={a.id} gecikme={i} onClick={() => setAlan(a)}>
+              <Karo
+                key={a.id}
+                gecikme={i}
+                ikon={a.ikon}
+                onVurgu={() => setVurgu(a.gorsel ?? null)}
+                onVurguBitti={() => setVurgu(null)}
+                onClick={() => setAlan(a)}
+              >
                 {t(a.label)}
               </Karo>
             ))}
@@ -194,7 +243,14 @@ export function Finder({ products }: { products: Product[] }) {
         {step === 2 && alan && (
           <Soru baslik={t(alan.soru)} geri={bastanBasla} geriEtiket={t("Back")}>
             {alan.secenekler.map((s, i) => (
-              <Karo key={s.label} gecikme={i} onClick={() => setTip(s)}>
+              <Karo
+                key={s.label}
+                gecikme={i}
+                ikon={s.ikon}
+                onVurgu={() => setVurgu(s.gorsel ?? null)}
+                onVurguBitti={() => setVurgu(null)}
+                onClick={() => setTip(s)}
+              >
                 {t(s.label)}
               </Karo>
             ))}
@@ -307,21 +363,36 @@ function Karo({
   onClick,
   children,
   gecikme = 0,
+  ikon,
+  onVurgu,
+  onVurguBitti,
 }: {
   onClick: () => void;
   children: React.ReactNode;
   gecikme?: number;
+  ikon?: FinderIkon;
+  onVurgu?: () => void;
+  onVurguBitti?: () => void;
 }) {
   const [uzeri, setUzeri] = useState(false);
+
+  const ac = () => {
+    setUzeri(true);
+    onVurgu?.();
+  };
+  const kapa = () => {
+    setUzeri(false);
+    onVurguBitti?.();
+  };
 
   return (
     <button
       type="button"
       onClick={onClick}
-      onMouseEnter={() => setUzeri(true)}
-      onMouseLeave={() => setUzeri(false)}
-      onFocus={() => setUzeri(true)}
-      onBlur={() => setUzeri(false)}
+      onMouseEnter={ac}
+      onMouseLeave={kapa}
+      onFocus={ac}
+      onBlur={kapa}
       className="lx-finder-opt group relative block w-full overflow-hidden text-left"
       style={{
         minHeight: 148,
@@ -375,6 +446,166 @@ function Karo({
         />
       </span>
     </button>
+  );
+}
+
+/* ───────────────────────── şık işaretleri ───────────────────────── */
+
+/**
+ * Şıkların küçük işaretleri.
+ *
+ * Hepsi DOLU siluet, çizgi ikon değil: ince çizgili ikon setleri her yerde
+ * aynı göründüğü için markaya ait durmuyor. Ortak gövde bir kafa, değişen
+ * şey saçın ya da sakalın biçimi — böylece dört saç tipi yan yana
+ * konduğunda farkları tek bakışta görülüyor.
+ */
+function FinderIkonCizim({ ad }: { ad: FinderIkon }) {
+  const ortak = { width: 46, height: 46, viewBox: "0 0 30 30", fill: "currentColor" } as const;
+  /* Kafa her saç tipinde aynı ve ALTTA duruyor; üstünde kalan boşluk saçın.
+     Böylece dört tipin farkı aynı yerde, aynı ölçüde karşılaştırılıyor. */
+  const kafa = <circle cx="15" cy="20.5" r="6.2" />;
+
+  switch (ad) {
+    /* Saç alanı: tarak. Dişleri ayrı dikdörtgenler, gövdesi tek parça. */
+    case "sac":
+      return (
+        <svg {...ortak} aria-hidden="true">
+          <rect x="3.5" y="6" width="23" height="5" rx="1.2" />
+          <rect x="5" y="11" width="3.2" height="13" rx="1.1" />
+          <rect x="10.7" y="11" width="3.2" height="13" rx="1.1" />
+          <rect x="16.4" y="11" width="3.2" height="13" rx="1.1" />
+          <rect x="22.1" y="11" width="3.2" height="13" rx="1.1" />
+        </svg>
+      );
+    /* Sakal alanı: üstte bıyık, altta dolu sakal. */
+    case "sakal":
+      return (
+        <svg {...ortak} aria-hidden="true">
+          <path d="M7 7.5h16c0 0-1.2 3-4 3-1.5 0-2.4-.9-4.8-.9s-3.3.9-4.8.9c-2.8 0-4-3-4-3Z" />
+          <path d="M6.4 12.5h17.2V17c0 5.4-3.8 9.6-8.6 9.6S6.4 22.4 6.4 17v-4.5Z" />
+        </svg>
+      );
+    /* İnce: saç kafaya YAPIŞIK, yüksekliği neredeyse yok. */
+    case "ince":
+      return (
+        <svg {...ortak} aria-hidden="true">
+          {kafa}
+          <path d="M8.6 13.2c0-1.9 2.9-3.3 6.4-3.3s6.4 1.4 6.4 3.3c-1.8-.9-4-1.4-6.4-1.4s-4.6.5-6.4 1.4Z" />
+        </svg>
+      );
+    /* Normal: aynı biçim, belirgin bir kubbe kadar yüksek. */
+    case "normal":
+      return (
+        <svg {...ortak} aria-hidden="true">
+          {kafa}
+          <path d="M5.8 13.3C5.8 7.6 9.9 3.3 15 3.3s9.2 4.3 9.2 10c-2.5-1.5-5.5-2.3-9.2-2.3s-6.7.8-9.2 2.3Z" />
+        </svg>
+      );
+    /* Kalın ve sert: yukarı dikilen keskin dikenler. */
+    case "kalin":
+      return (
+        <svg {...ortak} aria-hidden="true">
+          {kafa}
+          <path d="M5.2 13.4 7.4 1.4l2.6 8.1 2.4-8.8 2.6 8.7 2.6-8.7 2.4 8.8 2.6-8.1 2.2 12c-2.6-1.6-5.9-2.4-9.8-2.4s-7.2.8-9.8 2.4Z" />
+        </svg>
+      );
+    /* Kıvırcık ya da dalgalı: üst üste binen kabarık halkalar. */
+    case "kivircik":
+      return (
+        <svg {...ortak} aria-hidden="true">
+          {kafa}
+          <circle cx="8.4" cy="8.6" r="3.9" />
+          <circle cx="15" cy="5.6" r="4.3" />
+          <circle cx="21.6" cy="8.6" r="3.9" />
+          <circle cx="5.6" cy="12.3" r="2.9" />
+          <circle cx="24.4" cy="12.3" r="2.9" />
+        </svg>
+      );
+    /* Yeni uzatılan sakal: çenede seyrek noktalar. */
+    case "yeni-sakal":
+      return (
+        <svg {...ortak} aria-hidden="true">
+          <circle cx="15" cy="13" r="7.4" />
+          <circle cx="10.4" cy="21.4" r="1.15" />
+          <circle cx="15" cy="23.2" r="1.15" />
+          <circle cx="19.6" cy="21.4" r="1.15" />
+          <circle cx="12.6" cy="25" r="1.15" />
+          <circle cx="17.4" cy="25" r="1.15" />
+        </svg>
+      );
+    /* Kısa sakal: çeneyi saran ince dolu hilal. */
+    case "kisa-sakal":
+      return (
+        <svg {...ortak} aria-hidden="true">
+          <circle cx="15" cy="13" r="7.4" />
+          <path d="M7.8 19.6c0 4.3 3.2 7.6 7.2 7.6s7.2-3.3 7.2-7.6c0 2.1-3.2 3.5-7.2 3.5s-7.2-1.4-7.2-3.5Z" />
+        </svg>
+      );
+    /* Uzun sakal: çeneden aşağı uzanan dolu gövde. */
+    case "uzun-sakal":
+      return (
+        <svg {...ortak} aria-hidden="true">
+          <circle cx="15" cy="12" r="7" />
+          <path d="M7.6 18c0 2.9 1.5 5.4 3.8 6.8v2.5c0 1.3 1.6 2.2 3.6 2.2s3.6-.9 3.6-2.2v-2.5c2.3-1.4 3.8-3.9 3.8-6.8 0 2.2-3.3 3.8-7.4 3.8S7.6 20.2 7.6 18Z" />
+        </svg>
+      );
+    default:
+      return null;
+  }
+}
+
+/* ───────────────────────── şıkkın fotoğrafı ───────────────────────── */
+
+/**
+ * Fare bir şıkkın üstündeyken arkada beliren fotoğraf.
+ *
+ * Fotoğraf kartın içine değil sayfanın arkasına konuyor: karoda zaten
+ * soldan dolan kırmızı bir perde var, fotoğraf kartın içinde olsaydı onun
+ * altında kalırdı.
+ *
+ * Fare ayrılınca fotoğraf hemen silinmiyor — son gösterilen yol hatırlanıp
+ * sadece saydamlığı düşürülüyor, böylece çıkışın da bir süresi oluyor.
+ * Fotoğrafı olmayan şıkta arka plan hiç değişmiyor.
+ */
+function ArkaGorsel({ yol }: { yol: string | null }) {
+  const [sonYol, setSonYol] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (yol) setSonYol(yol);
+  }, [yol]);
+
+  if (!sonYol) return null;
+  const acik = Boolean(yol);
+
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={sonYol}
+        alt=""
+        className="h-full w-full object-cover"
+        style={{
+          /* Griye çekiliyor: sayfanın geri kalanı siyah-kırmızı, renkli bir
+             fotoğraf araya yamalı düşüyordu. */
+          filter: "grayscale(0.9) contrast(1.05)",
+          opacity: acik ? 1 : 0,
+          transform: acik ? "scale(1)" : "scale(1.06)",
+          transition:
+            "opacity 620ms cubic-bezier(.22,1,.36,1), transform 900ms cubic-bezier(.22,1,.36,1)",
+        }}
+      />
+      {/* Perde: yazı solda duruyor, bu yüzden karartma soldan ve alttan
+          daha koyu. Olmazsa büyük başlık fotoğrafın açık yerlerinde okunmuyor. */}
+      <div
+        className="absolute inset-0"
+        style={{
+          background:
+            "linear-gradient(90deg, rgba(11,10,9,0.96) 0%, rgba(11,10,9,0.9) 42%, rgba(11,10,9,0.62) 100%), linear-gradient(0deg, rgba(11,10,9,0.8) 0%, rgba(11,10,9,0.25) 60%)",
+          opacity: acik ? 1 : 0,
+          transition: "opacity 620ms cubic-bezier(.22,1,.36,1)",
+        }}
+      />
+    </div>
   );
 }
 
@@ -722,7 +953,7 @@ function Acilis({
  * Soyut şekil ya da degrade değil: elemeye giren gerçek ürünlerin
  * fotoğrafları. Çok soluk duruyor, yazının okunmasını engellemiyor.
  */
-function FonIzgara({ gorseller }: { gorseller: string[] }) {
+function FonIzgara({ gorseller, kisik = false }: { gorseller: string[]; kisik?: boolean }) {
   const kutu = useRef<HTMLDivElement | null>(null);
   if (!gorseller.length) return null;
 
@@ -741,7 +972,10 @@ function FonIzgara({ gorseller }: { gorseller: string[] }) {
           gridTemplateColumns: "repeat(3, 1fr)",
           gridAutoRows: "1fr",
           gap: 1,
-          opacity: 0.16,
+          /* Bir şıkkın fotoğrafı açılırken bu örgü sönüyor: ikisi birden
+             durunca arka plan iki ayrı fotoğraf katmanına bölünüyordu. */
+          opacity: kisik ? 0.04 : 0.16,
+          transition: "opacity 620ms cubic-bezier(.22,1,.36,1)",
         }}
       >
         {gorseller.slice(0, 9).map((g, i) => (

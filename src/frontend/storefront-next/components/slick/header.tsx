@@ -41,6 +41,9 @@ export type NavCollection = {
   title: string;
   imageUrl: string;
   href: string;
+  /** Alt kırılımlar — Shopify'dan geliyor, kodda sabit değil. Boşsa satır
+      eskisi gibi tek parça kalır. */
+  altlar?: { handle: string; title: string; href: string; imageUrl?: string }[];
 };
 
 /** Panelde kaç koleksiyon listelenecek */
@@ -60,6 +63,11 @@ function MegaPanel({
   const [{ simdi, onceki, tur }, setIndeks] = useState({ simdi: 0, onceki: 0, tur: 0 });
   const sec = (i: number) =>
     setIndeks((d) => (d.simdi === i ? d : { simdi: i, onceki: d.simdi, tur: d.tur + 1 }));
+
+  /* Alt kırılımı AÇIK olan satır. `simdi`den ayrı tutuluyor: `simdi` panel
+     açılır açılmaz 0 oluyor (sağdaki görsel boş kalmasın diye), ama hiçbir
+     satırın altı kendiliğinden açılmamalı — imleç gelene kadar kapalı. */
+  const [acikSatir, setAcikSatir] = useState<number | null>(null);
 
   if (!rows.length) return null;
 
@@ -89,13 +97,24 @@ function MegaPanel({
           <ul className="m-0 list-none p-0">
             {rows.map((c, i) => {
               const secili = i === simdi;
+              const altlar = c.altlar ?? [];
+              const acik = acikSatir === i && altlar.length > 0;
               return (
-                <li key={c.handle}>
+                <li
+                  key={c.handle}
+                  onMouseEnter={() => {
+                    sec(i);
+                    setAcikSatir(i);
+                  }}
+                  onMouseLeave={() => setAcikSatir((d) => (d === i ? null : d))}
+                >
                   <Link
                     href={c.href}
                     onClick={onClose}
-                    onMouseEnter={() => sec(i)}
-                    onFocus={() => sec(i)}
+                    onFocus={() => {
+                      sec(i);
+                      setAcikSatir(i);
+                    }}
                     className="relative flex items-center gap-5 py-2.5"
                     style={{ color: secili ? "var(--sg-red)" : "#ffffff" }}
                   >
@@ -128,6 +147,20 @@ function MegaPanel({
                       {c.title}
                     </span>
 
+                    {/* Alt kırılımı olan satır bunu söylüyor: imleç gelmeden
+                        de kaç grup olduğu görünüyor, gelince liste açılıyor. */}
+                    {altlar.length ? (
+                      <span
+                        className="shrink-0 tabular-nums text-[11px] uppercase tracking-[0.14em]"
+                        style={{
+                          color: acik ? "var(--sg-red)" : "rgba(255,255,255,0.42)",
+                          transition: "color 300ms var(--lx-ease)",
+                        }}
+                      >
+                        {t("{n} groups", { n: altlar.length })}
+                      </span>
+                    ) : null}
+
                     <span
                       className="shrink-0 text-[11px] uppercase tracking-[0.14em] transition-opacity"
                       style={{
@@ -138,6 +171,76 @@ function MegaPanel({
                       {t("Shop")} <span aria-hidden="true">↗</span>
                     </span>
                   </Link>
+
+                  {/* Alt kırılım şeridi.
+                      Yükseklik `grid-template-rows: 0fr → 1fr` ile açılıyor:
+                      `height: auto`ya geçiş yapılamadığı için sabit bir
+                      max-height tahmini gerekirdi, bu yöntemde gerekmiyor —
+                      kaç alt grup olursa olsun tam boyuna kadar açılıyor. */}
+                  {altlar.length ? (
+                    <div
+                      className="grid"
+                      style={{
+                        gridTemplateRows: acik ? "1fr" : "0fr",
+                        transition: "grid-template-rows 420ms var(--lx-ease)",
+                      }}
+                    >
+                      <div style={{ overflow: "hidden" }}>
+                        <ul
+                          className="m-0 flex flex-wrap items-stretch gap-2 p-0 pl-[58px]"
+                          style={{ paddingBottom: acik ? 16 : 0, transition: "padding 420ms var(--lx-ease)" }}
+                        >
+                          {altlar.map((alt, j) => (
+                            <li key={alt.handle} className="list-none">
+                              <Link
+                                href={alt.href}
+                                onClick={onClose}
+                                className="lx-altkart group/alt flex w-[104px] flex-col gap-2"
+                                style={{
+                                  /* Sırayla beliriyorlar: hepsi birden
+                                     gelince liste bir anda patlıyor gibi
+                                     duruyordu. */
+                                  opacity: acik ? 1 : 0,
+                                  transform: acik ? "none" : "translateY(8px)",
+                                  transition: `opacity 340ms var(--lx-ease) ${acik ? 110 + j * 60 : 0}ms, transform 340ms var(--lx-ease) ${acik ? 110 + j * 60 : 0}ms`,
+                                }}
+                                tabIndex={acik ? 0 : -1}
+                              >
+                                <span
+                                  className="relative block overflow-hidden"
+                                  style={{
+                                    aspectRatio: "1 / 1",
+                                    background: "rgba(255,255,255,0.06)",
+                                  }}
+                                >
+                                  {alt.imageUrl ? (
+                                    /* eslint-disable-next-line @next/next/no-img-element */
+                                    <img
+                                      src={alt.imageUrl}
+                                      alt=""
+                                      aria-hidden="true"
+                                      className="absolute inset-0 h-full w-full object-contain p-2 transition-transform duration-[520ms] ease-out group-hover/alt:scale-[1.08]"
+                                    />
+                                  ) : null}
+                                  <span
+                                    aria-hidden="true"
+                                    className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-200 group-hover/alt:opacity-100"
+                                    style={{ border: "2px solid var(--sg-red)" }}
+                                  />
+                                </span>
+                                <span
+                                  className="sg-nav block text-[11px] uppercase leading-tight tracking-[0.08em] transition-colors group-hover/alt:text-[var(--sg-red)]"
+                                  style={{ color: "rgba(255,255,255,0.78)" }}
+                                >
+                                  {alt.title}
+                                </span>
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+                  ) : null}
                 </li>
               );
             })}
@@ -164,6 +267,7 @@ function MegaPanel({
               aria-hidden="true"
               className="lx-menu-gorsel absolute inset-0 h-full w-full object-cover"
             />
+
           </div>
         </div>
 

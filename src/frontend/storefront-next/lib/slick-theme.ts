@@ -245,12 +245,37 @@ export const RANGE_TYPE_PRIORITY = [
  * Bir seçeneğin anahtarları hiçbir ürünü tutmazsa o alanın tüm ürünleri
  * gösterilir; akış boş ekranda kalmaz.
  */
-export type FinderSecenek = { label: string; anahtar: string[] };
+/**
+ * `ikon` — şıkkın üstündeki küçük işaret. Burada sadece ANAHTARI duruyor,
+ * çizimin kendisi finder.tsx içinde: veri dosyasına JSX koymamak için.
+ *
+ * `gorsel` — fare şıkkın üstüne gelince arkada beliren fotoğraf
+ * (`/public` altında). Boş bırakılırsa arka plan değişmez, akış bozulmaz.
+ */
+export type FinderIkon =
+  | "sac"
+  | "sakal"
+  | "ince"
+  | "normal"
+  | "kalin"
+  | "kivircik"
+  | "yeni-sakal"
+  | "kisa-sakal"
+  | "uzun-sakal";
+
+export type FinderSecenek = {
+  label: string;
+  anahtar: string[];
+  ikon?: FinderIkon;
+  gorsel?: string;
+};
 export type FinderAlan = {
   id: string;
   label: string;
   tipler: string[];
   soru: string;
+  ikon?: FinderIkon;
+  gorsel?: string;
   secenekler: FinderSecenek[];
 };
 
@@ -260,11 +285,33 @@ export const FINDER_ALANLAR: FinderAlan[] = [
     label: "Saç",
     tipler: ["Saç Şekillendirici", "Şampuan", "Saç Kremi", "Fön Suyu", "Saç Boyası"],
     soru: "Saçın nasıl?",
+    ikon: "sac",
+    gorsel: "/finder/sac.jpg",
     secenekler: [
-      { label: "İnce, hacim istiyorum", anahtar: ["matte", "mat", "clay", "powder", "paste", "toz"] },
-      { label: "Normal", anahtar: ["wax", "pomade", "styling", "krem"] },
-      { label: "Kalın ve sert", anahtar: ["gum", "spider", "strong", "extra", "sert", "güçlü"] },
-      { label: "Kıvırcık ya da dalgalı", anahtar: ["aqua", "gel", "jöle", "pomade", "fön", "keratin"] },
+      {
+        label: "İnce, hacim istiyorum",
+        anahtar: ["matte", "mat", "clay", "powder", "paste", "toz"],
+        ikon: "ince",
+        gorsel: "/finder/ince.jpg",
+      },
+      {
+        label: "Normal",
+        anahtar: ["wax", "pomade", "styling", "krem"],
+        ikon: "normal",
+        gorsel: "/finder/normal.jpg",
+      },
+      {
+        label: "Kalın ve sert",
+        anahtar: ["gum", "spider", "strong", "extra", "sert", "güçlü"],
+        ikon: "kalin",
+        gorsel: "/finder/kalin.jpg",
+      },
+      {
+        label: "Kıvırcık ya da dalgalı",
+        anahtar: ["aqua", "gel", "jöle", "pomade", "fön", "keratin"],
+        ikon: "kivircik",
+        gorsel: "/finder/kivircik.jpg",
+      },
     ],
   },
   {
@@ -272,10 +319,27 @@ export const FINDER_ALANLAR: FinderAlan[] = [
     label: "Sakal",
     tipler: ["Sakal Yağı", "Sakal Şampuanı", "Sakal Bakım", "Sakal Şekillendirici", "Cilt Bakımı"],
     soru: "Sakalın nasıl?",
+    ikon: "sakal",
+    gorsel: "/finder/sakal.jpg",
     secenekler: [
-      { label: "Yeni uzatıyorum", anahtar: ["yağ", "oil", "serum", "bakım"] },
-      { label: "Kısa sakal", anahtar: ["wax", "balm", "şekillendirici", "balsam", "krem"] },
-      { label: "Uzun sakal", anahtar: ["şampuan", "shampoo", "yağ", "oil"] },
+      {
+        label: "Yeni uzatıyorum",
+        anahtar: ["yağ", "oil", "serum", "bakım"],
+        ikon: "yeni-sakal",
+        gorsel: "/finder/sakal-yeni.jpg",
+      },
+      {
+        label: "Kısa sakal",
+        anahtar: ["wax", "balm", "şekillendirici", "balsam", "krem"],
+        ikon: "kisa-sakal",
+        gorsel: "/finder/sakal-kisa.jpg",
+      },
+      {
+        label: "Uzun sakal",
+        anahtar: ["şampuan", "shampoo", "yağ", "oil"],
+        ikon: "uzun-sakal",
+        gorsel: "/finder/sakal-uzun.jpg",
+      },
     ],
   },
 ];

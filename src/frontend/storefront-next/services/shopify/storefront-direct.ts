@@ -314,6 +314,14 @@ export async function storefrontGetCart(cartId: string): Promise<Cart | null> {
 /** Sıralama için koleksiyon başına çekilecek örnek ürün sayısı (sayım burada tavanlanır). */
 const HERO_SAMPLE = 24;
 
+export type HeroAlt = {
+  handle: string;
+  title: string;
+  href: string;
+  /** Alt kırılımın kapak görseli — kendi görseli yoksa ilk ürününki. */
+  imageUrl?: string;
+};
+
 export type HeroSlide = {
   handle: string;
   title: string;
@@ -321,7 +329,32 @@ export type HeroSlide = {
   href: string;
   /** Koleksiyonun kendi görseli mi kullanıldı (merchant tarafından seçilmiş) */
   curated: boolean;
+  /** Bu koleksiyonun alt kırılımları — menüde imleç üstüne gelince açılır.
+      İsteğe bağlı: hero slider ve diğer çağrılar bu alanı doldurmuyor. */
+  altlar?: HeroAlt[];
 };
+
+/**
+ * Alt koleksiyonu üstündekine bağlar.
+ *
+ * Kural tek: handle'ı "<başka bir koleksiyonun handle'ı>-" ile başlayan
+ * koleksiyon, o koleksiyonun ALT kırılımıdır. Kodda hiçbir koleksiyon adı
+ * sabit yazılı değil — mağaza devredildiğinde yeni katalog aynı adlandırmayı
+ * kurduğu an alt kırılımlar kendiliğinden çalışır, kurmazsa hiçbiri
+ * görünmez ve menü eskisi gibi düz kalır.
+ *
+ * En UZUN eşleşen önek kazanır: "sac-bakimi-krem" hem "sac-bakimi"ya
+ * bağlanabilir hem (olsaydı) "sac"a; doğrusu en özel olanıdır.
+ */
+function ustKoleksiyonu(handle: string, tumHandleler: Set<string>): string | null {
+  let bulunan: string | null = null;
+  for (const aday of tumHandleler) {
+    if (aday === handle) continue;
+    if (!handle.startsWith(`${aday}-`)) continue;
+    if (!bulunan || aday.length > bulunan.length) bulunan = aday;
+  }
+  return bulunan;
+}
 
 export async function storefrontGetHeroSlides(limit = 6): Promise<HeroSlide[]> {
   const client = createShopifyClient();
@@ -366,9 +399,34 @@ export async function storefrontGetHeroSlides(limit = 6): Promise<HeroSlide[]> {
         weight: node.products.edges.length,
       };
     })
-    .filter((s) => s.imageUrl);
+    /* Görseli olmayan koleksiyon hero'ya giremez ama ALT kırılım olabilir:
+       eleme bu yüzden ayrıştırmadan SONRA, sadece ana koleksiyonlara. */
+    ;
 
-  slides.sort(
+  /* Ana / alt ayrımı. Alt koleksiyonlar menüde kendi başlarına satır
+     olmuyor, bağlı oldukları ana koleksiyonun altında açılıyorlar. */
+  const tumHandleler = new Set(slides.map((s) => s.handle));
+  const altlarByUst = new Map<string, HeroAlt[]>();
+  const anaSlaytlar: typeof slides = [];
+
+  for (const s of slides) {
+    const ust = ustKoleksiyonu(s.handle, tumHandleler);
+    if (ust) {
+      const liste = altlarByUst.get(ust) ?? [];
+      liste.push({ handle: s.handle, title: s.title, href: s.href, imageUrl: s.imageUrl });
+      altlarByUst.set(ust, liste);
+    } else if (s.imageUrl) {
+      anaSlaytlar.push(s);
+    }
+  }
+
+  /* Alt kırılımlar ürün sayısına göre: kalabalık grup üstte. */
+  for (const liste of altlarByUst.values()) {
+    liste.sort((a, b) => a.title.localeCompare(b.title, "tr"));
+  }
+
+  const anaListe = anaSlaytlar;
+  anaListe.sort(
     (a, b) =>
       // 1) Mağaza sahibi koleksiyona görsel atadıysa hero'yu panelden yönetiyor demektir
       Number(b.curated) - Number(a.curated) ||
@@ -377,12 +435,13 @@ export async function storefrontGetHeroSlides(limit = 6): Promise<HeroSlide[]> {
       a.title.localeCompare(b.title, "tr"),
   );
 
-  return slides.slice(0, limit).map((s) => ({
+  return anaListe.slice(0, limit).map((s) => ({
     handle: s.handle,
     title: s.title,
     imageUrl: s.imageUrl,
     href: s.href,
     curated: s.curated,
+    altlar: altlarByUst.get(s.handle) ?? [],
   }));
 }
 
@@ -661,7 +720,7 @@ export async function storefrontGetAllCollections(first = 60): Promise<HeroSlide
     { first },
   );
 
-  return data.collections.edges
+  const hepsi = data.collections.edges
     // "frontpage" her Shopify mağazasında otomatik açılan varsayılan koleksiyondur
     .filter(({ node }) => node.handle !== "frontpage")
     .map(({ node }) => ({
@@ -671,6 +730,31 @@ export async function storefrontGetAllCollections(first = 60): Promise<HeroSlide
       href: `/collections/${node.handle}`,
       curated: Boolean(node.image?.url),
     }));
+
+  /* Menüdeki ile AYNI ana/alt ayrımı: alt koleksiyonlar listede kendi
+     başlarına kart olmuyor, ana kartın altında kırılım olarak çıkıyorlar.
+     Yoksa sayfa yan yana duran ve hangisinin hangisine ait olduğu
+     anlaşılmayan onlarca kartla doluyor. */
+  const tumHandleler = new Set(hepsi.map((c) => c.handle));
+  const altlarByUst = new Map<string, HeroAlt[]>();
+  const anaListe: typeof hepsi = [];
+
+  for (const c of hepsi) {
+    const ust = ustKoleksiyonu(c.handle, tumHandleler);
+    if (ust) {
+      const liste = altlarByUst.get(ust) ?? [];
+      liste.push({ handle: c.handle, title: c.title, href: c.href, imageUrl: c.imageUrl });
+      altlarByUst.set(ust, liste);
+    } else {
+      anaListe.push(c);
+    }
+  }
+
+  for (const liste of altlarByUst.values()) {
+    liste.sort((x, y) => x.title.localeCompare(y.title, "tr"));
+  }
+
+  return anaListe.map((c) => ({ ...c, altlar: altlarByUst.get(c.handle) ?? [] }));
 }
 
 /** Tek bir koleksiyon ve içindeki ürünler. Bulunamazsa null döner. */

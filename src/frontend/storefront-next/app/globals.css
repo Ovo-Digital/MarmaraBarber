@@ -3633,3 +3633,14 @@ body.rv-acik [data-revize] { cursor: auto; }
     transition: none;
   }
 }
+
+/* Menüdeki alt kırılım satırları: sırayla aşağıdan belirir.
+   `animation` kullanılıyor çünkü liste her kategori değişiminde yeniden
+   kuruluyor — transition'la baştan tetiklenmezdi. */
+@keyframes lxAltGir {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  @keyframes lxAltGir { from { opacity: 1; transform: none; } to { opacity: 1; transform: none; } }
+}
