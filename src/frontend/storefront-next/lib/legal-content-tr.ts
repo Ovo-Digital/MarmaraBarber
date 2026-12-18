@@ -15,7 +15,7 @@
  * yalnızca orası güncellenir.
  */
 
-import { COMPANY, SATICI, type LegalSection } from "@/lib/legal-content";
+import { COMPANY, COMPANY_ADRESLER, SATICI, type LegalSection } from "@/lib/legal-content";
 
 /** Her belgenin sonunda tekrarlanan satıcı künyesi */
 const SATICI_SATIRLARI = [
@@ -544,8 +544,10 @@ export const HUKUKI_TR: Record<string, { title: string; sections: LegalSection[]
         title: "Üretici firma",
         content: [
           `Unvan: ${COMPANY.legalName}`,
-          `Merkez: ${COMPANY.addressHq}`,
-          `Üretim tesisi: ${COMPANY.address}`,
+          /* Merkez / üretim tesisi ayrımı kaldırıldı: ikisi de Backroom'un
+             adresiydi, Senso'nun vergi levhasında tek adres var. */
+          ...COMPANY_ADRESLER.map((a) => `Adres: ${a}`),
+          `Vergi dairesi: ${COMPANY.vergiDairesi} · Vergi kimlik numarası: ${COMPANY.vergiNo}`,
           `Telefon: ${COMPANY.phone}`,
         ],
       },

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { COMPANY, SATICI } from "@/lib/legal-content";
+import { COMPANY, COMPANY_ADRESLER, SATICI } from "@/lib/legal-content";
 import { PageHero } from "@/components/slick/page-hero";
 import { LxEtiket, LxHata, lxAlan, lxAlanStil } from "@/components/slick/auth-form";
 import { useT } from "@/lib/i18n/dil";
@@ -202,8 +202,11 @@ export function SlickContactPage() {
               <p className="lx-eyebrow mb-4">{t("Manufacturer")}</p>
               <ul className="m-0 list-none space-y-1 p-0 text-[13.5px]" style={{ color: "rgba(20,17,15,0.75)" }}>
                 <li style={{ color: "var(--lx-ink)", fontWeight: 600 }}>{COMPANY.legalName}</li>
-                <li>{COMPANY.addressHq}</li>
-                <li>{COMPANY.address}</li>
+                {/* Merkez ve üretim adresi aynıyken aynı satır iki kez
+                    yazılıyordu; liste tekrarsız geliyor. */}
+                {COMPANY_ADRESLER.map((a) => (
+                  <li key={a}>{a}</li>
+                ))}
                 <li>
                   <a href={`tel:${COMPANY.phone.replace(/\s/g, "")}`} className="underline underline-offset-4">
                     {COMPANY.phone}

@@ -2,19 +2,40 @@
  * ÜRETİCİ / imalatçı firma. Ürünler bu şirketin tesislerinde üretiliyor.
  * Mesafeli satış mevzuatında "üretici" sıfatıyla geçiyor.
  */
+/* 18.12.2026: Üretici Backroom DEĞİL, Senso Kozmetik. Backroom bayiydi;
+   marka istedi diye her yerden kaldırıldı. Bilgiler Senso'nun vergi
+   levhasından alındı (Beykoz VD, 7610022105, işe başlama 01.01.1992).
+
+   TELEFON HENÜZ SENSO'NUN DEĞİL: aşağıdaki 0850 numarası Shopify'ın fatura
+   adresinde de Backroom'a kayıtlı. Senso'nun şirket hattı gelince
+   değiştirilecek. Numara büsbütün silinmedi, çünkü mesafeli satış
+   sayfasında ulaşılabilir bir iletişim bilgisi bulunmak zorunda. */
 export const COMPANY = {
   name: "Marmara Barber",
-  legalName: "Backroom İç ve Dış Ticaret Anonim Şirketi",
-  email: "yk@marmarabarber.com",
-  emailAlt: "postmaster@tr.marmarabarber.com",
+  legalName: "Senso Kozmetik Ürünleri Turizm Sanayi ve Ticaret Limited Şirketi",
+  email: "info@marmarabarber.com",
+  emailAlt: "info@marmarabarber.com",
   phone: "+90 850 441 51 01",
-  address: "Tinaz Mevkii 18202. Sk. No: 14/1 Yeni Taşköprü / Merkez / Düzce",
-  addressHq: "Çengeldere Mah. Cumhuriyet Cad. No:186 Çavuşbaşı-Beykoz-İstanbul",
-  vergiDairesi: "Düzce",
-  vergiNo: "1291021043",
-  kepmail: "backroom@hs01.kep.tr",
+  /* Senso'nun TEK adresi var (vergi levhasındaki iş yeri adresi). Eskiden
+     "merkez" ve "üretim tesisi" ayrı yazılıyordu; ikisi de Backroom'undu.
+     Düzce tesisinin Senso'ya ait adresi gelirse address ayrıştırılabilir. */
+  address: "Baklacı Mah. Çevre Sk. No: 20 İç Kapı No: 1 Beykoz / İstanbul",
+  addressHq: "Baklacı Mah. Çevre Sk. No: 20 İç Kapı No: 1 Beykoz / İstanbul",
+  vergiDairesi: "Beykoz",
+  vergiNo: "7610022105",
+  kepmail: "",
   site: "www.marmarabarber.com",
 };
+
+/**
+ * Yazdırılacak adresler, tekrarsız.
+ *
+ * Merkez ile üretim adresi aynı olduğunda sayfada aynı satır iki kez
+ * yazılıyordu. Ayrıştıkları gün bu liste kendiliğinden iki satır döner.
+ */
+export const COMPANY_ADRESLER: string[] = [
+  ...new Set([COMPANY.addressHq, COMPANY.address].filter(Boolean)),
+];
 
 /**
  * SATICI — bu siteden yapılan satışların tarafı olan şirket.
@@ -362,10 +383,11 @@ export const LEGAL_PAGES = {
     sections: [
       {
         id: "stores",
-        title: "Head office & production",
+        /* Eskiden "Head office & production"dı; Senso'nun tek adresi
+           olduğu için iki başlıklı ayrım artık karşılıksız. */
+        title: "Company address",
         content: [
-          `Head office: ${COMPANY.addressHq}`,
-          `Production: ${COMPANY.address}`,
+          ...COMPANY_ADRESLER.map((a) => `Address: ${a}`),
           `Phone: ${COMPANY.phone}`,
         ],
       },
