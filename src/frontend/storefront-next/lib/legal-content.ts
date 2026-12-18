@@ -6,21 +6,23 @@
    marka istedi diye her yerden kaldırıldı. Bilgiler Senso'nun vergi
    levhasından alındı (Beykoz VD, 7610022105, işe başlama 01.01.1992).
 
-   TELEFON HENÜZ SENSO'NUN DEĞİL: aşağıdaki 0850 numarası Shopify'ın fatura
-   adresinde de Backroom'a kayıtlı. Senso'nun şirket hattı gelince
-   değiştirilecek. Numara büsbütün silinmedi, çünkü mesafeli satış
-   sayfasında ulaşılabilir bir iletişim bilgisi bulunmak zorunda. */
+   TELEFON BOŞ (18.12.2026, Volkan'ın isteği): eski 0850 numarası
+   Backroom'undu, Shopify'ın fatura adresinde de ona kayıtlı. Senso'nun
+   şirket hattı gelince buraya yazılacak.
+   Sayfa numarasız kalmıyor: satıcının (SATICI) telefonu her hukuki
+   belgenin sonunda zaten yazıyor, mesafeli satışta aranan iletişim
+   bilgisi o. Boşken telefon satırları hiç çizilmiyor — bkz. telefonVar. */
 export const COMPANY = {
   name: "Marmara Barber",
   legalName: "Senso Kozmetik Ürünleri Turizm Sanayi ve Ticaret Limited Şirketi",
   email: "info@marmarabarber.com",
   emailAlt: "info@marmarabarber.com",
-  phone: "+90 850 441 51 01",
+  phone: "",
   /* Senso'nun TEK adresi var (vergi levhasındaki iş yeri adresi). Eskiden
      "merkez" ve "üretim tesisi" ayrı yazılıyordu; ikisi de Backroom'undu.
      Düzce tesisinin Senso'ya ait adresi gelirse address ayrıştırılabilir. */
-  address: "Baklacı Mah. Çevre Sk. No: 20 İç Kapı No: 1 Beykoz / İstanbul",
-  addressHq: "Baklacı Mah. Çevre Sk. No: 20 İç Kapı No: 1 Beykoz / İstanbul",
+  address: "Baklacı Mah. Çevre Sk. No: 20 İç Kapı No: 1 Beykoz / İstanbul / Türkiye",
+  addressHq: "Baklacı Mah. Çevre Sk. No: 20 İç Kapı No: 1 Beykoz / İstanbul / Türkiye",
   vergiDairesi: "Beykoz",
   vergiNo: "7610022105",
   kepmail: "",
@@ -36,6 +38,15 @@ export const COMPANY = {
 export const COMPANY_ADRESLER: string[] = [
   ...new Set([COMPANY.addressHq, COMPANY.address].filter(Boolean)),
 ];
+
+/**
+ * Üreticinin telefonu yazılacak mı?
+ *
+ * Numara boşken "Telefon:" diye boş bir satır kalmasın diye. Senso'nun
+ * hattı COMPANY.phone'a yazıldığı an bütün sayfalarda kendiliğinden
+ * yeniden görünür.
+ */
+export const telefonVar = COMPANY.phone.trim().length > 0;
 
 /**
  * SATICI — bu siteden yapılan satışların tarafı olan şirket.
@@ -309,7 +320,7 @@ export const LEGAL_PAGES = {
         title: "Manufacturer",
         content: [
           `Company: ${COMPANY.legalName}`,
-          `Phone: ${COMPANY.phone}`,
+          ...(telefonVar ? [`Phone: ${COMPANY.phone}`] : []),
           `Address: ${COMPANY.addressHq}`,
           `Email: ${COMPANY.emailAlt}`,
         ],
@@ -362,7 +373,7 @@ export const LEGAL_PAGES = {
         content: [
           "For product, wholesale, distribution and partnership enquiries, email us and we will come back to you.",
           `Email: ${COMPANY.email}`,
-          `Phone: ${COMPANY.phone}`,
+          ...(telefonVar ? [`Phone: ${COMPANY.phone}`] : []),
         ],
       },
       {
@@ -388,7 +399,7 @@ export const LEGAL_PAGES = {
         title: "Company address",
         content: [
           ...COMPANY_ADRESLER.map((a) => `Address: ${a}`),
-          `Phone: ${COMPANY.phone}`,
+          ...(telefonVar ? [`Phone: ${COMPANY.phone}`] : []),
         ],
       },
       {

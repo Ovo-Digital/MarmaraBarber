@@ -565,13 +565,12 @@ export const TR: Record<string, string> = {
   "Gender": "Cinsiyet",
   "Contact details": "İletişim bilgileri",
   "Company: Senso Kozmetik Ürünleri Turizm Sanayi ve Ticaret Limited Şirketi": "Firma: Senso Kozmetik Ürünleri Turizm Sanayi ve Ticaret Limited Şirketi",
-  "Address: Baklacı Mah. Çevre Sk. No: 20 İç Kapı No: 1 Beykoz / İstanbul": "Adres: Baklacı Mah. Çevre Sk. No: 20 İç Kapı No: 1 Beykoz / İstanbul",
+  "Address: Baklacı Mah. Çevre Sk. No: 20 İç Kapı No: 1 Beykoz / İstanbul / Türkiye": "Adres: Baklacı Mah. Çevre Sk. No: 20 İç Kapı No: 1 Beykoz / İstanbul / Türkiye",
   "Email: info@marmarabarber.com": "E-posta: info@marmarabarber.com",
   "Registered name: Senso Kozmetik Ürünleri Turizm Sanayi ve Ticaret Limited Şirketi": "Ticaret unvanı: Senso Kozmetik Ürünleri Turizm Sanayi ve Ticaret Limited Şirketi",
   "Tax office: Beykoz": "Vergi dairesi: Beykoz",
   "Tax number: 7610022105": "Vergi numarası: 7610022105",
   "Company address": "Şirket adresi",
-  "Phone: +90 850 441 51 01": "Telefon: +90 850 441 51 01",
 
   // ── Hakkımızda ────────────────────────────────────────────────────────
   "Made for the chair.": "Koltuk için üretildi.",

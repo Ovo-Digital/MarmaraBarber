@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { COMPANY, COMPANY_ADRESLER, SATICI } from "@/lib/legal-content";
+import { COMPANY, COMPANY_ADRESLER, SATICI, telefonVar } from "@/lib/legal-content";
 import { PageHero } from "@/components/slick/page-hero";
 import { LxEtiket, LxHata, lxAlan, lxAlanStil } from "@/components/slick/auth-form";
 import { useT } from "@/lib/i18n/dil";
@@ -207,11 +207,14 @@ export function SlickContactPage() {
                 {COMPANY_ADRESLER.map((a) => (
                   <li key={a}>{a}</li>
                 ))}
-                <li>
-                  <a href={`tel:${COMPANY.phone.replace(/\s/g, "")}`} className="underline underline-offset-4">
-                    {COMPANY.phone}
-                  </a>
-                </li>
+                {/* Numara boşken "tel:" bağlantısı boşa çıkıyordu. */}
+                {telefonVar ? (
+                  <li>
+                    <a href={`tel:${COMPANY.phone.replace(/\s/g, "")}`} className="underline underline-offset-4">
+                      {COMPANY.phone}
+                    </a>
+                  </li>
+                ) : null}
               </ul>
             </div>
           </div>
