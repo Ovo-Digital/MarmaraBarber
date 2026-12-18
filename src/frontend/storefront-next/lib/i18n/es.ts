@@ -34,6 +34,7 @@ export const ES: Record<string, string> = {
   "Save {percent}%": "Ahorra {percent}%",
   "Select frequency": "Selecciona la frecuencia",
   "Billed automatically each period. Skip, edit or cancel anytime from your account.": "Se cobra automáticamente cada periodo. Puedes saltar, editar o cancelar cuando quieras desde tu cuenta.",
+  "In {n} countries": "En {n} países",
   "GMP standards": "Normas GMP",
   "1 review": "1 reseña",
   "{count} reviews": "{count} reseñas",

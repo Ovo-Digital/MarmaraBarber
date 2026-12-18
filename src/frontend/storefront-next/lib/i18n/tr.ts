@@ -34,6 +34,7 @@ export const TR: Record<string, string> = {
   "Save {percent}%": "%{percent} kazan",
   "Select frequency": "Sıklık seçin",
   "Billed automatically each period. Skip, edit or cancel anytime from your account.": "Her dönem otomatik tahsil edilir. Hesabınızdan atlayabilir, değiştirebilir veya iptal edebilirsiniz.",
+  "In {n} countries": "{n} ülkede",
   "GMP standards": "GMP standartları",
   "1 review": "1 değerlendirme",
   "{count} reviews": "{count} değerlendirme",

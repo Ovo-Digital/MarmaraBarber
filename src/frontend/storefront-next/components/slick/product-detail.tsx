@@ -18,6 +18,7 @@ import { useT } from "@/lib/i18n/dil";
 import { urunAdiParcala } from "@/lib/urun-adi";
 import { SITE_NAME } from "@/lib/slick-theme";
 import { kullanimAdimlari, ozellikMaddeleri } from "@/lib/urun-metni";
+import { IHRACAT } from "@/lib/about-presence";
 import { NasilKullanilir, NeIseYarar, UrunSSS } from "@/components/slick/product-slick-sections";
 import { UrunBloklari } from "@/components/slick/product-bloklar";
 import { WaxOlcekBlok } from "@/components/slick/wax-olcek";
@@ -120,12 +121,13 @@ function Yildizlar({ puan }: { puan: number }) {
 /**
  * Sepet butonunun altındaki güven satırı.
  *
- * Her madde markanın kendi doğrulanmış bilgisi: 1970'ten beri üretim ve
- * GMP standardı. Referans sitedeki "30 gün garanti" gibi bizde karşılığı
- * olmayan bir vaat YAZILMADI.
+ * Üçü de markanın kendi doğrulanmış bilgisi ve üçü ayrı soruya cevap
+ * veriyor: ne zamandır (1970), nereye kadar (ihracat), hangi standartta
+ * (GMP). Referans sitedeki "30 gün garanti" gibi bizde karşılığı olmayan
+ * bir vaat YAZILMADI.
  *
- * "Kendi üretimimiz" maddesi kaldırıldı: zaten sayfanın başka yerlerinde
- * anlatılıyordu ve bu satırda yerini doldurmuyordu.
+ * Ortadaki eskiden "Kendi üretimimiz"di; somut bir şey söylemediği için
+ * ülke sayısıyla değiştirildi (18.12.2026).
  */
 function GuvenSatiri({ etiketler }: { etiketler?: string[] }) {
   const t = useT();
@@ -135,18 +137,22 @@ function GuvenSatiri({ etiketler }: { etiketler?: string[] }) {
      rozet de yok — doğrulanmamış bir vaat ekranda durmaz. */
   const vegan = (etiketler ?? []).some((e) => /vegan|cruelty/i.test(e));
 
-  /* Vegan rozeti artık GMP'nin yerine GEÇMİYOR, yanına ekleniyor: "Kendi
-     üretimimiz" kalkınca yer açıldı, ikisi de doğrulanmış bilgi. */
+  /* Ülke sayısı ELLE YAZILMIYOR: IHRACAT.ulke, ihracat ülkeleri listesinin
+     uzunluğu. Liste düzeltilince bu rozet de kendiliğinden güncellenir. */
   const maddeler = [
-    { id: "since", yazi: "Since 1970", ikon: <path d="M12 2 4 6v6c0 5 3.4 8.5 8 10 4.6-1.5 8-5 8-10V6l-8-4Z" /> },
-    ...(vegan
-      ? [{ id: "vegan", yazi: "Vegan & cruelty free", ikon: <path d="M20 4c0 9-5 13-11 13H5c0-8 5-11 11-11-3 2-6 4-8 9" /> }]
-      : []),
-    { id: "gmp", yazi: "GMP standards", ikon: <><circle cx="12" cy="12" r="9" /><path d="m8.5 12.5 2.5 2.5 4.5-5" /></> },
+    { id: "since", yazi: t("Since 1970"), ikon: <path d="M12 2 4 6v6c0 5 3.4 8.5 8 10 4.6-1.5 8-5 8-10V6l-8-4Z" /> },
+    {
+      id: "ulke",
+      yazi: t("In {n} countries", { n: IHRACAT.ulke }),
+      ikon: <><circle cx="12" cy="12" r="9" /><path d="M3 12h18" /><path d="M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18Z" /></>,
+    },
+    /* Vegan rozeti GMP'nin YERİNE geçiyor: satırda üç yuva var, dördüncüsü
+       dar ekranda yazıları alt alta kırıyordu. */
+    vegan
+      ? { id: "vegan", yazi: t("Vegan & cruelty free"), ikon: <path d="M20 4c0 9-5 13-11 13H5c0-8 5-11 11-11-3 2-6 4-8 9" /> }
+      : { id: "gmp", yazi: t("GMP standards"), ikon: <><circle cx="12" cy="12" r="9" /><path d="m8.5 12.5 2.5 2.5 4.5-5" /></> },
   ];
 
-  /* Sütun sayısı madde sayısından geliyor: vegan etiketi olmayan üründe 2,
-     olanda 3. Sabit 3 sütun kalsaydı boş bir sütun açıkta kalırdı. */
   return (
     <ul
       className="mt-7 m-0 grid list-none gap-3 p-0"
@@ -183,7 +189,10 @@ function GuvenSatiri({ etiketler }: { etiketler?: string[] }) {
               color: "var(--lx-ink)",
             }}
           >
-            {t(m.yazi)}
+            {/* Zaten maddeler içinde çevrildi — ülke rozeti sayı taşıdığı
+                için çeviri orada yapılmak zorunda. Burada ikinci kez t()
+                çağırmak çevrilmiş metni tekrar anahtar sanmak olurdu. */}
+            {m.yazi}
           </span>
         </li>
       ))}
