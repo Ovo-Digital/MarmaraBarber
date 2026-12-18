@@ -1,7 +1,8 @@
 "use client";
 
 /**
- * Dil seçimi (Türkçe / İngilizce / İspanyolca). Varsayılan Türkçe.
+ * Dil seçimi (Türkçe / İngilizce). Varsayılan Türkçe.
+ * İspanyolca şimdilik kapalı — bkz. DILLER.
  *
  * Sözlük anahtarları İngilizce metnin kendisi; karşılıklar lib/i18n/tr.ts
  * ve lib/i18n/es.ts içinde. "en" seçiliyken anahtar olduğu gibi
@@ -29,10 +30,17 @@ export type Dil = "tr" | "en" | "es";
 /** Varsayılan dil — sunucunun çizdiği dil de budur. */
 export const VARSAYILAN: Dil = "tr";
 
+/**
+ * Seçicide görünen diller.
+ *
+ * İspanyolca ŞİMDİLİK kapalı (18.12.2026). Sözlük (lib/i18n/es.ts) ve "es"
+ * kodu yerinde duruyor; geri açmak için aşağıdaki satırı yorumdan çıkarmak
+ * yeterli, çeviriler kaybolmadı.
+ */
 export const DILLER: { kod: Dil; kisa: string; ad: string }[] = [
   { kod: "tr", kisa: "TR", ad: "Türkçe" },
   { kod: "en", kisa: "EN", ad: "English" },
-  { kod: "es", kisa: "ES", ad: "Español" },
+  // { kod: "es", kisa: "ES", ad: "Español" },
 ];
 
 /** Dil kodu → sözlük. "en" yok: anahtarın kendisi zaten İngilizce. */
@@ -48,7 +56,13 @@ export function useDil(): [Dil, (d: Dil) => void] {
   const setDil = useDilStore((s) => s.setDil);
   const [hazir, setHazir] = useState(false);
   useEffect(() => setHazir(true), []);
-  return [hazir ? kayitli : VARSAYILAN, setDil];
+
+  /* Kapatılan bir dil tarayıcıda kayıtlı kalmış olabilir (örn. daha önce
+     İspanyolca seçmiş ziyaretçi). Seçicide artık o dil olmadığı için
+     kullanıcı kendi başına çıkamazdı; varsayılana düşürüyoruz. */
+  const gecerli = DILLER.some((d) => d.kod === kayitli) ? kayitli : VARSAYILAN;
+
+  return [hazir ? gecerli : VARSAYILAN, setDil];
 }
 
 /** Geliştirmede sözlükte olmayan metni bir kez konsola yazar */
@@ -97,7 +111,7 @@ export function DilEsitle() {
 }
 
 /**
- * Dil seçici — küre ikonu, tıklayınca üç dil açılır.
+ * Dil seçici — küre ikonu, tıklayınca DILLER'deki diller açılır.
  *
  * Üç dil yan yana yazılınca üst menüde yer kalmıyordu; ikon tek bir
  * düğme kadar yer kaplıyor. Seçili dilin kısaltması ikonun yanında
